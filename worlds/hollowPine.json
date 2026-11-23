@@ -1,0 +1,99 @@
+{
+  "worldID": "hollowPine",
+  "title": "Murder at Hollow Pine Lodge",
+  "premise": "A blizzard has snowed everyone in at Hollow Pine Lodge. At dawn, Arthur Morgan found the lodge's owner, Dutch van der Linde, stabbed to death in his study. His safe was opened with a key, and his gold and ledger are gone. You are the investigator trapped here with the suspects. Find the killer.",
+  "playerStart": "great_hall",
+
+  "solution": {
+    "culprit": "strauss",
+    "culpritFact": "strauss_killed_dutch",
+    "keyEvidence": ["strauss_left_poker_early", "lamp_lit_in_study", "found_key_notched", "strauss_key_notched", "strauss_paid_makarov"]
+  },
+
+  "locations": [
+    {"id": "great_hall", "name": "Great Hall", "description": "A timber hall with a roaring fire. Every room in the lodge opens off it.", "connections": ["study", "bar", "guest_wing", "library", "smoking_room", "front_porch"]},
+    {"id": "study", "name": "Dutch's Study", "description": "The crime scene. An empty safe hangs open behind the desk.", "connections": ["great_hall"]},
+    {"id": "bar", "name": "The Bar", "description": "Cards still lie scattered across the poker table from last night.", "connections": ["great_hall"]},
+    {"id": "guest_wing", "name": "Guest Wing", "description": "Guest rooms whose windows look across the courtyard into the study.", "connections": ["great_hall"]},
+    {"id": "library", "name": "Library", "description": "Dusty shelves, empty bottles, and a window over the yard.", "connections": ["great_hall"]},
+    {"id": "smoking_room", "name": "Smoking Room", "description": "Heavy curtains and cigar smoke. A private place for private business.", "connections": ["great_hall"]},
+    {"id": "front_porch", "name": "Front Porch", "description": "The night watch post, half buried in snow.", "connections": ["great_hall", "stables"]},
+    {"id": "stables", "name": "Stables", "description": "Restless horses and fresh tracks in the snow.", "connections": ["front_porch"]}
+  ],
+
+  "facts": [
+    {"id": "dutch_was_killed", "text": "Dutch van der Linde was stabbed to death in his study.", "subject": "dutch", "predicate": "killed_in", "object": "study", "truth": true, "tags": ["crime"]},
+    {"id": "murder_around_midnight", "text": "Dutch was killed around midnight.", "subject": "murder", "predicate": "happened_at", "object": "midnight", "truth": true, "tags": ["crime", "time"]},
+    {"id": "killed_with_letter_opener", "text": "Dutch was killed with his own letter opener.", "subject": "murder", "predicate": "weapon", "object": "letter_opener", "truth": true, "tags": ["crime"]},
+    {"id": "safe_opened_with_key", "text": "Dutch's safe was opened with a key, not forced.", "subject": "safe", "predicate": "opened_with", "object": "key", "truth": true, "tags": ["crime"]},
+    {"id": "gold_and_ledger_missing", "text": "Dutch's gold and his account ledger are missing from the safe.", "subject": "safe", "predicate": "missing", "object": "gold_and_ledger", "truth": true, "tags": ["crime"]},
+    {"id": "only_arthur_and_strauss_have_keys", "text": "Only Arthur and Strauss hold keys to Dutch's safe.", "subject": "safe", "predicate": "keys_held_by", "object": "arthur_and_strauss", "truth": true, "tags": ["crime"]},
+    {"id": "strauss_killed_dutch", "text": "Leopold Strauss killed Dutch.", "subject": "strauss", "predicate": "killed", "object": "dutch", "truth": true, "tags": ["crime", "culprit"]},
+    {"id": "micah_killed_dutch", "text": "Micah Bell killed Dutch.", "subject": "micah", "predicate": "killed", "object": "dutch", "truth": false, "tags": ["crime", "red_herring"]},
+    {"id": "arthur_killed_dutch", "text": "Arthur Morgan killed Dutch.", "subject": "arthur", "predicate": "killed", "object": "dutch", "truth": false, "tags": ["crime", "red_herring"]},
+    {"id": "makarov_killed_dutch", "text": "Makarov killed Dutch.", "subject": "makarov", "predicate": "killed", "object": "dutch", "truth": false, "tags": ["rumour"]},
+    {"id": "stranger_killed_dutch", "text": "A stranger came through the blizzard and killed Dutch.", "subject": "stranger", "predicate": "killed", "object": "dutch", "truth": false, "tags": ["rumour"]},
+    {"id": "lodge_snowed_in", "text": "The blizzard has snowed everyone in at the lodge.", "subject": "lodge", "predicate": "state", "object": "snowed_in", "truth": true, "tags": ["background"]},
+
+    {"id": "strauss_at_poker", "text": "Strauss was playing poker in the bar on the night of the murder.", "subject": "strauss", "predicate": "was_at", "object": "bar", "truth": true, "tags": ["strauss", "time"]},
+    {"id": "strauss_left_poker_early", "text": "Strauss left the poker table around half past eleven, saying he had a headache.", "subject": "strauss", "predicate": "left", "object": "poker_table", "truth": true, "tags": ["strauss", "clue"]},
+    {"id": "strauss_went_to_bed", "text": "Strauss went straight to bed after leaving the poker table.", "subject": "strauss", "predicate": "went_to", "object": "bed", "truth": false, "tags": ["strauss", "alibi"]},
+    {"id": "strauss_in_study_midnight", "text": "Strauss was in Dutch's study at midnight.", "subject": "strauss", "predicate": "was_at", "object": "study", "truth": true, "tags": ["strauss", "clue"]},
+    {"id": "strauss_skimmed_money", "text": "Strauss had been skimming money from Dutch's accounts.", "subject": "strauss", "predicate": "stole_from", "object": "dutch", "truth": true, "tags": ["strauss", "motive"]},
+    {"id": "dutch_discovered_skimming", "text": "Dutch had discovered that someone was skimming from his accounts.", "subject": "dutch", "predicate": "discovered", "object": "skimming", "truth": true, "tags": ["motive"]},
+    {"id": "strauss_owes_makarov", "text": "Strauss owed Makarov 300 dollars.", "subject": "strauss", "predicate": "owes", "object": "makarov", "truth": true, "tags": ["strauss", "motive"]},
+    {"id": "strauss_paid_makarov", "text": "Strauss paid Makarov 300 dollars the morning after the murder.", "subject": "strauss", "predicate": "paid", "object": "makarov", "truth": true, "tags": ["strauss", "clue"]},
+    {"id": "strauss_key_notched", "text": "Strauss's safe key has a small notch filed into its bow.", "subject": "strauss_key", "predicate": "has_mark", "object": "notch", "truth": true, "tags": ["strauss", "clue"]},
+    {"id": "strauss_dropped_key_at_stables", "text": "Strauss dropped his safe key in the snow by the stables.", "subject": "strauss", "predicate": "dropped_key_at", "object": "stables", "truth": true, "tags": ["strauss", "clue"]},
+    {"id": "strauss_claims_key_in_room", "text": "Strauss says his safe key is safely in his room.", "subject": "strauss", "predicate": "claims", "object": "key_in_room", "truth": true, "tags": ["strauss"]},
+    {"id": "strauss_owns_dark_coat", "text": "Strauss owns a long dark wool coat.", "subject": "strauss", "predicate": "owns", "object": "dark_coat", "truth": true, "tags": ["strauss", "clue"]},
+    {"id": "strauss_bookkeeper", "text": "Strauss has kept Dutch's books for years.", "subject": "strauss", "predicate": "role", "object": "bookkeeper", "truth": true, "tags": ["strauss", "background"]},
+    {"id": "gold_hidden_in_stables", "text": "The rest of the stolen gold is hidden in the stables.", "subject": "gold", "predicate": "hidden_in", "object": "stables", "truth": true, "tags": ["crime"]},
+
+    {"id": "micah_argued_with_dutch", "text": "Micah argued loudly with Dutch at dinner.", "subject": "micah", "predicate": "argued_with", "object": "dutch", "truth": true, "tags": ["micah", "red_herring"]},
+    {"id": "micah_threatened_dutch", "text": "Micah told Dutch he would regret crossing him.", "subject": "micah", "predicate": "threatened", "object": "dutch", "truth": true, "tags": ["micah", "red_herring"]},
+    {"id": "micah_at_poker_until_one", "text": "Micah played poker in the bar until one in the morning.", "subject": "micah", "predicate": "was_at", "object": "bar", "truth": true, "tags": ["micah", "alibi"]},
+    {"id": "micah_planned_robbery", "text": "Micah was planning to rob Dutch himself.", "subject": "micah", "predicate": "planned_to_rob", "object": "dutch", "truth": true, "tags": ["micah"]},
+    {"id": "micah_in_study_midnight", "text": "Micah was in Dutch's study at midnight.", "subject": "micah", "predicate": "was_at", "object": "study", "truth": false, "tags": ["micah", "red_herring"]},
+
+    {"id": "arthur_right_hand", "text": "Arthur Morgan is Dutch's right-hand man.", "subject": "arthur", "predicate": "role", "object": "right_hand", "truth": true, "tags": ["arthur", "background"]},
+    {"id": "arthur_checked_road", "text": "Arthur spent the evening checking the road through the storm and went to bed at eleven.", "subject": "arthur", "predicate": "was_at", "object": "road", "truth": true, "tags": ["arthur", "alibi"]},
+    {"id": "arthur_found_body", "text": "Arthur found Dutch's body at dawn.", "subject": "arthur", "predicate": "found", "object": "body", "truth": true, "tags": ["arthur", "crime"]},
+
+    {"id": "sadie_cleaning_rifles", "text": "Sadie was up late cleaning her rifles in her room.", "subject": "sadie", "predicate": "was_doing", "object": "cleaning_rifles", "truth": true, "tags": ["sadie"]},
+    {"id": "guest_wing_faces_study", "text": "The guest wing windows look across the courtyard into Dutch's study.", "subject": "guest_wing", "predicate": "faces", "object": "study", "truth": true, "tags": ["place"]},
+    {"id": "lamp_lit_in_study", "text": "A lamp was burning in Dutch's study around midnight.", "subject": "study", "predicate": "had_light_at", "object": "midnight", "truth": true, "tags": ["clue"]},
+    {"id": "sadie_hates_micah", "text": "Sadie can't stand Micah Bell.", "subject": "sadie", "predicate": "dislikes", "object": "micah", "truth": true, "tags": ["sadie", "background"]},
+
+    {"id": "jack_found_key", "text": "Jack found an iron key in the snow by the stables this morning.", "subject": "jack", "predicate": "found", "object": "iron_key", "truth": true, "tags": ["jack", "clue"]},
+    {"id": "found_key_notched", "text": "The key Jack found has a small notch filed into its bow.", "subject": "iron_key", "predicate": "has_mark", "object": "notch", "truth": true, "tags": ["jack", "clue"]},
+    {"id": "jack_keeps_key", "text": "Jack keeps the key he found in his coat pocket.", "subject": "jack", "predicate": "keeps", "object": "iron_key", "truth": true, "tags": ["jack"]},
+    {"id": "jack_tends_horses", "text": "Jack looks after the horses in the stables every morning.", "subject": "jack", "predicate": "habit", "object": "tends_horses", "truth": true, "tags": ["jack", "background"]},
+
+    {"id": "john_runs_bar", "text": "John Marston runs the lodge bar.", "subject": "john", "predicate": "runs", "object": "bar", "truth": true, "tags": ["john", "background"]},
+    {"id": "john_dealt_poker", "text": "John dealt the poker game until one in the morning.", "subject": "john", "predicate": "was_at", "object": "bar", "truth": true, "tags": ["john", "time"]},
+    {"id": "makarov_demanded_money", "text": "Makarov demanded that Strauss pay what he owed before the night was out.", "subject": "makarov", "predicate": "demanded_payment_from", "object": "strauss", "truth": true, "tags": ["makarov", "motive", "clue"]},
+    {"id": "bar_closed_at_one", "text": "The bar closed at one in the morning.", "subject": "bar", "predicate": "closed_at", "object": "one_am", "truth": true, "tags": ["time"]},
+
+    {"id": "makarov_arms_dealer", "text": "Makarov is an arms dealer waiting out the storm.", "subject": "makarov", "predicate": "role", "object": "arms_dealer", "truth": true, "tags": ["makarov", "background"]},
+    {"id": "makarov_at_poker_until_one", "text": "Makarov played poker in the bar until one in the morning.", "subject": "makarov", "predicate": "was_at", "object": "bar", "truth": true, "tags": ["makarov", "alibi"]},
+    {"id": "makarov_received_marked_gold", "text": "Makarov was recently paid in gold coins stamped with Dutch's crest.", "subject": "makarov", "predicate": "received", "object": "marked_gold", "truth": true, "tags": ["makarov", "clue"]},
+    {"id": "dutch_gold_marked", "text": "Dutch's gold coins are stamped with his VDL crest.", "subject": "dutch_gold", "predicate": "stamped_with", "object": "vdl_crest", "truth": true, "tags": ["crime", "clue"]},
+
+    {"id": "soap_on_watch", "text": "Soap was on night watch at the front porch.", "subject": "soap", "predicate": "guarded", "object": "front_porch", "truth": true, "tags": ["soap"]},
+    {"id": "soap_fell_asleep", "text": "Soap fell asleep at his post during the night.", "subject": "soap", "predicate": "fell_asleep_at", "object": "post", "truth": true, "tags": ["soap", "clue"]},
+    {"id": "soap_drank_whiskey", "text": "Soap drank whiskey before his watch.", "subject": "soap", "predicate": "drank", "object": "whiskey", "truth": true, "tags": ["soap"]},
+    {"id": "nobody_left_lodge", "text": "Nobody went in or out of the lodge during the night.", "subject": "lodge", "predicate": "exited_by", "object": "nobody", "truth": false, "tags": ["red_herring"]},
+    {"id": "soap_was_bribed", "text": "Soap was bribed to look the other way.", "subject": "soap", "predicate": "bribed_by", "object": "killer", "truth": false, "tags": ["rumour"]},
+
+    {"id": "swanson_drunk_in_library", "text": "Reverend Swanson spent the night drinking in the library.", "subject": "swanson", "predicate": "was_at", "object": "library", "truth": true, "tags": ["swanson"]},
+    {"id": "swanson_saw_dark_coat", "text": "Swanson saw a figure in a dark coat crossing toward the stables just after midnight.", "subject": "swanson", "predicate": "saw", "object": "dark_coated_figure", "truth": true, "tags": ["swanson", "clue"]},
+    {"id": "library_overlooks_yard", "text": "The library window overlooks the yard between the lodge and the stables.", "subject": "library", "predicate": "overlooks", "object": "yard", "truth": true, "tags": ["place"]},
+
+    {"id": "dutch_owns_lodge", "text": "Dutch van der Linde owns Hollow Pine Lodge.", "subject": "dutch", "predicate": "owns", "object": "lodge", "truth": true, "tags": ["background"]},
+    {"id": "dinner_at_eight", "text": "Dinner was served in the great hall at eight.", "subject": "dinner", "predicate": "happened_at", "object": "eight_pm", "truth": true, "tags": ["time"]},
+    {"id": "stables_via_porch", "text": "The only way to the stables is through the front porch.", "subject": "stables", "predicate": "reached_via", "object": "front_porch", "truth": true, "tags": ["place"]},
+    {"id": "dutch_had_enemies", "text": "Dutch had made plenty of enemies over the years.", "subject": "dutch", "predicate": "had", "object": "enemies", "truth": true, "tags": ["background"]}
+  ],
+    "npcs": [], "socialGraph": []
+}
