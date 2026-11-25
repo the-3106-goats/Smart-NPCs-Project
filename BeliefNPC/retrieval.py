@@ -9,4 +9,10 @@ import math
 import re
 from dataclasses import dataclass
 
-STOPWORDS = {}
+# Stop words are common words that are filtered out before processing text.
+STOPWORDS = {
+    "a", "an", "and", "are", "as", "at", "be", "by", "did", "do", "does",
+    "for", "from", "had", "has", "have", "he", "her", "his", "in", "is", "it",
+    "of", "on", "or", "she", "that", "the", "their", "they", "this", "to",
+    "was", "were", "what", "when", "where", "which", "who", "why", "with"
+    }
