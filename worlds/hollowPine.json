@@ -95,5 +95,304 @@
     {"id": "stables_via_porch", "text": "The only way to the stables is through the front porch.", "subject": "stables", "predicate": "reached_via", "object": "front_porch", "truth": true, "tags": ["place"]},
     {"id": "dutch_had_enemies", "text": "Dutch had made plenty of enemies over the years.", "subject": "dutch", "predicate": "had", "object": "enemies", "truth": true, "tags": ["background"]}
   ],
-    "npcs": [], "socialGraph": []
-}
+    "npcs": [], "socialGraph": [],
+
+
+
+    "npcs": [
+    {
+      "id": "arthur", "name": "Arthur Morgan", "role": "Dutch's right-hand man", "location": "study",
+      "persona": "Gruff, tired and grieving. Loyal to Dutch's people, trusts Strauss completely, and has always suspected Micah.",
+      "initialTrust": 0.6,
+      "secrets": [], "coverStory": {},
+      "beliefs": [
+        {"factId": "dutch_was_killed", "probability": 1.0, "source": "witnessed"},
+        {"factId": "killed_with_letter_opener", "probability": 1.0, "source": "witnessed"},
+        {"factId": "safe_opened_with_key", "probability": 0.95, "source": "witnessed"},
+        {"factId": "gold_and_ledger_missing", "probability": 1.0, "source": "witnessed"},
+        {"factId": "only_arthur_and_strauss_have_keys", "probability": 1.0, "source": "witnessed"},
+        {"factId": "arthur_killed_dutch", "probability": 0.0, "source": "witnessed"},
+        {"factId": "murder_around_midnight", "probability": 0.7, "source": "inferred"},
+        {"factId": "arthur_right_hand", "probability": 1.0, "source": "witnessed"},
+        {"factId": "arthur_checked_road", "probability": 1.0, "source": "witnessed"},
+        {"factId": "arthur_found_body", "probability": 1.0, "source": "witnessed"},
+        {"factId": "strauss_key_notched", "probability": 1.0, "source": "witnessed"},
+        {"factId": "strauss_claims_key_in_room", "probability": 1.0, "source": "told:strauss"},
+        {"factId": "strauss_bookkeeper", "probability": 1.0, "source": "witnessed"},
+        {"factId": "micah_argued_with_dutch", "probability": 1.0, "source": "witnessed"},
+        {"factId": "dutch_gold_marked", "probability": 1.0, "source": "witnessed"},
+        {"factId": "dutch_owns_lodge", "probability": 1.0, "source": "common"},
+        {"factId": "lodge_snowed_in", "probability": 1.0, "source": "common"},
+        {"factId": "dinner_at_eight", "probability": 1.0, "source": "witnessed"},
+        {"factId": "dutch_had_enemies", "probability": 1.0, "source": "common"},
+        {"factId": "soap_on_watch", "probability": 1.0, "source": "witnessed"},
+        {"factId": "stranger_killed_dutch", "probability": 0.1, "source": "inferred"}
+      ],
+      "bayesianNetwork": {
+        "nodes": [
+          {"id": "strauss_killed_dutch", "prior": 0.05},
+          {"id": "micah_killed_dutch", "prior": 0.3},
+          {"id": "strauss_in_study_midnight", "parents": ["strauss_killed_dutch"], "cpt": {"T": 0.9, "F": 0.05}},
+          {"id": "micah_in_study_midnight", "parents": ["micah_killed_dutch"], "cpt": {"T": 0.9, "F": 0.05}},
+          {"id": "strauss_dropped_key_at_stables", "parents": ["strauss_killed_dutch"], "cpt": {"T": 0.4, "F": 0.02}},
+          {"id": "strauss_paid_makarov", "parents": ["strauss_killed_dutch"], "cpt": {"T": 0.6, "F": 0.1}}
+        ],
+        "evidence": {}
+      },
+      "unlocks": [
+        {"required": ["found_key_notched"], "reveals": ["strauss_key_notched"]}
+      ]
+    },
+    {
+      "id": "strauss", "name": "Leopold Strauss", "role": "bookkeeper", "location": "great_hall",
+      "persona": "Polite, precise and overly helpful. Answers a little too quickly, and grows clipped and nervous when money or the poker game comes up.",
+      "initialTrust": 0.4,
+      "secrets": ["strauss_killed_dutch", "strauss_in_study_midnight", "strauss_skimmed_money", "strauss_owes_makarov", "strauss_paid_makarov", "strauss_dropped_key_at_stables", "gold_hidden_in_stables", "strauss_left_poker_early"],
+      "coverStory": {"strauss_killed_dutch": false, "strauss_in_study_midnight": false, "strauss_went_to_bed": true, "strauss_owes_makarov": false, "micah_killed_dutch": true},
+      "beliefs": [
+        {"factId": "dutch_was_killed", "probability": 1.0, "source": "witnessed"},
+        {"factId": "murder_around_midnight", "probability": 1.0, "source": "witnessed"},
+        {"factId": "killed_with_letter_opener", "probability": 1.0, "source": "witnessed"},
+        {"factId": "safe_opened_with_key", "probability": 1.0, "source": "witnessed"},
+        {"factId": "gold_and_ledger_missing", "probability": 1.0, "source": "witnessed"},
+        {"factId": "only_arthur_and_strauss_have_keys", "probability": 1.0, "source": "witnessed"},
+        {"factId": "strauss_killed_dutch", "probability": 1.0, "source": "witnessed"},
+        {"factId": "micah_killed_dutch", "probability": 0.0, "source": "witnessed"},
+        {"factId": "stranger_killed_dutch", "probability": 0.0, "source": "witnessed"},
+        {"factId": "strauss_at_poker", "probability": 1.0, "source": "witnessed"},
+        {"factId": "strauss_left_poker_early", "probability": 1.0, "source": "witnessed"},
+        {"factId": "strauss_went_to_bed", "probability": 0.0, "source": "witnessed"},
+        {"factId": "strauss_in_study_midnight", "probability": 1.0, "source": "witnessed"},
+        {"factId": "strauss_skimmed_money", "probability": 1.0, "source": "witnessed"},
+        {"factId": "dutch_discovered_skimming", "probability": 1.0, "source": "witnessed"},
+        {"factId": "strauss_owes_makarov", "probability": 1.0, "source": "witnessed"},
+        {"factId": "strauss_paid_makarov", "probability": 1.0, "source": "witnessed"},
+        {"factId": "strauss_key_notched", "probability": 1.0, "source": "witnessed"},
+        {"factId": "strauss_dropped_key_at_stables", "probability": 0.6, "source": "inferred"},
+        {"factId": "strauss_claims_key_in_room", "probability": 1.0, "source": "witnessed"},
+        {"factId": "strauss_owns_dark_coat", "probability": 1.0, "source": "witnessed"},
+        {"factId": "strauss_bookkeeper", "probability": 1.0, "source": "witnessed"},
+        {"factId": "gold_hidden_in_stables", "probability": 1.0, "source": "witnessed"},
+        {"factId": "makarov_demanded_money", "probability": 1.0, "source": "witnessed"},
+        {"factId": "dutch_gold_marked", "probability": 1.0, "source": "witnessed"},
+        {"factId": "soap_fell_asleep", "probability": 1.0, "source": "witnessed"},
+        {"factId": "nobody_left_lodge", "probability": 0.0, "source": "witnessed"},
+        {"factId": "micah_argued_with_dutch", "probability": 1.0, "source": "witnessed"}
+      ],
+      "unlocks": [
+        {"required": ["strauss_left_poker_early", "lamp_lit_in_study", "found_key_notched", "strauss_paid_makarov", "swanson_saw_dark_coat"], "minRequired": 3,
+         "reveals": ["strauss_killed_dutch", "strauss_in_study_midnight", "strauss_skimmed_money"]}
+      ]
+    },
+    {
+      "id": "micah", "name": "Micah Bell", "role": "gunslinger", "location": "bar",
+      "persona": "Smug, crude and combative. Lies out of habit, mocks the investigator, and is hiding his own plan to rob Dutch. He did not kill him.",
+      "initialTrust": 0.3,
+      "secrets": ["micah_planned_robbery", "micah_threatened_dutch"],
+      "coverStory": {"micah_argued_with_dutch": false, "micah_planned_robbery": false},
+      "beliefs": [
+        {"factId": "micah_argued_with_dutch", "probability": 1.0, "source": "witnessed"},
+        {"factId": "micah_threatened_dutch", "probability": 1.0, "source": "witnessed"},
+        {"factId": "micah_at_poker_until_one", "probability": 1.0, "source": "witnessed"},
+        {"factId": "micah_planned_robbery", "probability": 1.0, "source": "witnessed"},
+        {"factId": "micah_killed_dutch", "probability": 0.0, "source": "witnessed"},
+        {"factId": "micah_in_study_midnight", "probability": 0.0, "source": "witnessed"},
+        {"factId": "strauss_at_poker", "probability": 1.0, "source": "witnessed"},
+        {"factId": "strauss_left_poker_early", "probability": 1.0, "source": "witnessed"},
+        {"factId": "makarov_at_poker_until_one", "probability": 1.0, "source": "witnessed"},
+        {"factId": "john_dealt_poker", "probability": 1.0, "source": "witnessed"},
+        {"factId": "dutch_was_killed", "probability": 1.0, "source": "told:arthur"},
+        {"factId": "gold_and_ledger_missing", "probability": 0.8, "source": "told:arthur"},
+        {"factId": "dutch_had_enemies", "probability": 1.0, "source": "common"},
+        {"factId": "makarov_killed_dutch", "probability": 0.4, "source": "rumour"},
+        {"factId": "sadie_hates_micah", "probability": 1.0, "source": "witnessed"}
+      ],
+      "unlocks": [
+        {"required": ["micah_argued_with_dutch"], "reveals": ["micah_argued_with_dutch", "micah_threatened_dutch"]}
+      ]
+    },
+    {
+      "id": "sadie", "name": "Sadie Adler", "role": "bounty hunter", "location": "guest_wing",
+      "persona": "Blunt, sharp and fearless. Despises Micah and is quick to blame him for anything.",
+      "initialTrust": 0.5,
+      "secrets": [], "coverStory": {},
+      "beliefs": [
+        {"factId": "sadie_cleaning_rifles", "probability": 1.0, "source": "witnessed"},
+        {"factId": "guest_wing_faces_study", "probability": 1.0, "source": "witnessed"},
+        {"factId": "sadie_hates_micah", "probability": 1.0, "source": "witnessed"},
+        {"factId": "micah_argued_with_dutch", "probability": 1.0, "source": "witnessed"},
+        {"factId": "micah_threatened_dutch", "probability": 0.9, "source": "witnessed"},
+        {"factId": "dutch_was_killed", "probability": 1.0, "source": "told:arthur"},
+        {"factId": "lodge_snowed_in", "probability": 1.0, "source": "common"},
+        {"factId": "dinner_at_eight", "probability": 1.0, "source": "witnessed"},
+        {"factId": "jack_found_key", "probability": 0.9, "source": "told:jack"},
+        {"factId": "jack_tends_horses", "probability": 1.0, "source": "common"},
+        {"factId": "dutch_had_enemies", "probability": 1.0, "source": "common"}
+      ],
+      "bayesianNetwork": {
+        "nodes": [
+          {"id": "micah_at_poker_until_one", "prior": 0.2},
+          {"id": "strauss_left_poker_early", "prior": 0.2},
+          {"id": "micah_in_study_midnight", "parents": ["micah_at_poker_until_one"], "cpt": {"T": 0.02, "F": 0.6}},
+          {"id": "strauss_in_study_midnight", "parents": ["strauss_left_poker_early"], "cpt": {"T": 0.6, "F": 0.05}},
+          {"id": "lamp_lit_in_study", "parents": ["micah_in_study_midnight", "strauss_in_study_midnight"], "cpt": {"TT": 0.99, "TF": 0.9, "FT": 0.9, "FF": 0.05}}
+        ],
+        "evidence": {"lamp_lit_in_study": true}
+      },
+      "unlocks": []
+    },
+    {
+      "id": "jack", "name": "Jack Marston", "role": "stable boy", "location": "stables",
+      "persona": "Young, nervous and eager to please. Scared he'll be blamed, so he won't mention the key unless someone already knows he found it.",
+      "initialTrust": 0.5,
+      "secrets": ["jack_found_key", "found_key_notched", "jack_keeps_key"],
+      "coverStory": {},
+      "beliefs": [
+        {"factId": "jack_found_key", "probability": 1.0, "source": "witnessed"},
+        {"factId": "found_key_notched", "probability": 1.0, "source": "witnessed"},
+        {"factId": "jack_keeps_key", "probability": 1.0, "source": "witnessed"},
+        {"factId": "jack_tends_horses", "probability": 1.0, "source": "witnessed"},
+        {"factId": "stables_via_porch", "probability": 1.0, "source": "common"},
+        {"factId": "john_runs_bar", "probability": 1.0, "source": "common"},
+        {"factId": "dutch_was_killed", "probability": 0.9, "source": "told:john"},
+        {"factId": "soap_on_watch", "probability": 1.0, "source": "common"},
+        {"factId": "stranger_killed_dutch", "probability": 0.5, "source": "rumour"},
+        {"factId": "lodge_snowed_in", "probability": 1.0, "source": "common"}
+      ],
+      "unlocks": [
+        {"required": ["jack_found_key"], "reveals": ["jack_found_key", "found_key_notched", "jack_keeps_key"]}
+      ]
+    },
+    {
+      "id": "john", "name": "John Marston", "role": "bartender", "location": "bar",
+      "persona": "Quiet, dry and observant. Protective of his son Jack, and wary of crossing Makarov.",
+      "initialTrust": 0.5,
+      "secrets": ["makarov_demanded_money"], "coverStory": {},
+      "beliefs": [
+        {"factId": "john_runs_bar", "probability": 1.0, "source": "witnessed"},
+        {"factId": "john_dealt_poker", "probability": 1.0, "source": "witnessed"},
+        {"factId": "strauss_at_poker", "probability": 1.0, "source": "witnessed"},
+        {"factId": "strauss_left_poker_early", "probability": 1.0, "source": "witnessed"},
+        {"factId": "micah_at_poker_until_one", "probability": 1.0, "source": "witnessed"},
+        {"factId": "makarov_at_poker_until_one", "probability": 1.0, "source": "witnessed"},
+        {"factId": "makarov_demanded_money", "probability": 1.0, "source": "witnessed"},
+        {"factId": "bar_closed_at_one", "probability": 1.0, "source": "witnessed"},
+        {"factId": "strauss_owes_makarov", "probability": 0.8, "source": "inferred"},
+        {"factId": "dutch_was_killed", "probability": 1.0, "source": "told:arthur"},
+        {"factId": "micah_argued_with_dutch", "probability": 1.0, "source": "witnessed"},
+        {"factId": "jack_tends_horses", "probability": 1.0, "source": "witnessed"},
+        {"factId": "stranger_killed_dutch", "probability": 0.2, "source": "rumour"},
+        {"factId": "makarov_killed_dutch", "probability": 0.3, "source": "rumour"},
+        {"factId": "dinner_at_eight", "probability": 1.0, "source": "witnessed"}
+      ],
+      "unlocks": [
+        {"required": ["lamp_lit_in_study"], "reveals": ["makarov_demanded_money", "strauss_owes_makarov"]}
+      ]
+    },
+    {
+      "id": "makarov", "name": "Vladimir Makarov", "role": "arms dealer", "location": "smoking_room",
+      "persona": "Cold, calm and menacing. Answers questions with questions and deflects anything about money.",
+      "initialTrust": 0.3,
+      "secrets": ["strauss_owes_makarov", "strauss_paid_makarov", "makarov_received_marked_gold", "makarov_arms_dealer"],
+      "coverStory": {"strauss_paid_makarov": false},
+      "beliefs": [
+        {"factId": "makarov_arms_dealer", "probability": 1.0, "source": "witnessed"},
+        {"factId": "makarov_at_poker_until_one", "probability": 1.0, "source": "witnessed"},
+        {"factId": "strauss_owes_makarov", "probability": 1.0, "source": "witnessed"},
+        {"factId": "strauss_paid_makarov", "probability": 1.0, "source": "witnessed"},
+        {"factId": "makarov_received_marked_gold", "probability": 1.0, "source": "witnessed"},
+        {"factId": "makarov_demanded_money", "probability": 1.0, "source": "witnessed"},
+        {"factId": "makarov_killed_dutch", "probability": 0.0, "source": "witnessed"},
+        {"factId": "micah_at_poker_until_one", "probability": 1.0, "source": "witnessed"},
+        {"factId": "strauss_left_poker_early", "probability": 1.0, "source": "witnessed"},
+        {"factId": "lodge_snowed_in", "probability": 1.0, "source": "common"},
+        {"factId": "dutch_had_enemies", "probability": 1.0, "source": "common"},
+        {"factId": "micah_planned_robbery", "probability": 0.6, "source": "inferred"},
+        {"factId": "soap_was_bribed", "probability": 0.3, "source": "rumour"},
+        {"factId": "bar_closed_at_one", "probability": 1.0, "source": "witnessed"}
+      ],
+      "unlocks": [
+        {"required": ["makarov_demanded_money", "dutch_gold_marked"], "reveals": ["strauss_owes_makarov", "strauss_paid_makarov", "makarov_received_marked_gold"]}
+      ]
+    },
+    {
+      "id": "soap", "name": "John \"Soap\" MacTavish", "role": "night watchman", "location": "front_porch",
+      "persona": "Proud, cheerful and stubborn. Ashamed that he dozed off, so he insists the night was quiet.",
+      "initialTrust": 0.5,
+      "secrets": ["soap_fell_asleep", "soap_drank_whiskey"],
+      "coverStory": {"soap_fell_asleep": false},
+      "beliefs": [
+        {"factId": "soap_on_watch", "probability": 1.0, "source": "witnessed"},
+        {"factId": "soap_fell_asleep", "probability": 1.0, "source": "witnessed"},
+        {"factId": "soap_drank_whiskey", "probability": 1.0, "source": "witnessed"},
+        {"factId": "nobody_left_lodge", "probability": 0.85, "source": "inferred"},
+        {"factId": "stables_via_porch", "probability": 1.0, "source": "witnessed"},
+        {"factId": "lodge_snowed_in", "probability": 1.0, "source": "common"},
+        {"factId": "stranger_killed_dutch", "probability": 0.1, "source": "inferred"},
+        {"factId": "soap_was_bribed", "probability": 0.0, "source": "witnessed"},
+        {"factId": "dutch_was_killed", "probability": 1.0, "source": "told:arthur"},
+        {"factId": "jack_tends_horses", "probability": 1.0, "source": "witnessed"},
+        {"factId": "safe_opened_with_key", "probability": 0.6, "source": "told:arthur"}
+      ],
+      "unlocks": [
+        {"required": ["swanson_saw_dark_coat"], "reveals": ["soap_fell_asleep", "soap_drank_whiskey"]}
+      ]
+    },
+    {
+      "id": "swanson", "name": "Reverend Swanson", "role": "travelling preacher", "location": "library",
+      "persona": "Rambling, kind-hearted and usually drunk. The lodge's gossip hub, who repeats rumours as readily as facts.",
+      "initialTrust": 0.6,
+      "secrets": [], "coverStory": {},
+      "beliefs": [
+        {"factId": "swanson_drunk_in_library", "probability": 1.0, "source": "witnessed"},
+        {"factId": "swanson_saw_dark_coat", "probability": 0.9, "source": "witnessed"},
+        {"factId": "library_overlooks_yard", "probability": 1.0, "source": "witnessed"},
+        {"factId": "strauss_owns_dark_coat", "probability": 0.6, "source": "inferred"},
+        {"factId": "dutch_was_killed", "probability": 1.0, "source": "told:arthur"},
+        {"factId": "dutch_gold_marked", "probability": 0.9, "source": "told:arthur"},
+        {"factId": "stranger_killed_dutch", "probability": 0.4, "source": "rumour"},
+        {"factId": "soap_was_bribed", "probability": 0.2, "source": "rumour"},
+        {"factId": "makarov_killed_dutch", "probability": 0.35, "source": "rumour"},
+        {"factId": "dutch_owns_lodge", "probability": 1.0, "source": "common"},
+        {"factId": "dinner_at_eight", "probability": 1.0, "source": "witnessed"},
+        {"factId": "dutch_had_enemies", "probability": 1.0, "source": "common"},
+        {"factId": "micah_argued_with_dutch", "probability": 1.0, "source": "witnessed"}
+      ],
+      "unlocks": []
+    }
+  ],
+     "socialGraph": [
+    {"speaker": "strauss", "listener": "arthur", "closeness": 0.7, "credibility": 0.9},
+    {"speaker": "arthur", "listener": "strauss", "closeness": 0.7, "credibility": 0.7},
+    {"speaker": "john", "listener": "arthur", "closeness": 0.7, "credibility": 0.8},
+    {"speaker": "arthur", "listener": "john", "closeness": 0.7, "credibility": 0.8},
+    {"speaker": "sadie", "listener": "arthur", "closeness": 0.6, "credibility": 0.8},
+    {"speaker": "arthur", "listener": "sadie", "closeness": 0.6, "credibility": 0.7},
+    {"speaker": "micah", "listener": "arthur", "closeness": 0.4, "credibility": 0.3},
+    {"speaker": "arthur", "listener": "micah", "closeness": 0.4, "credibility": 0.5},
+    {"speaker": "swanson", "listener": "arthur", "closeness": 0.4, "credibility": 0.5},
+    {"speaker": "arthur", "listener": "swanson", "closeness": 0.4, "credibility": 0.8},
+    {"speaker": "john", "listener": "jack", "closeness": 0.9, "credibility": 0.9},
+    {"speaker": "jack", "listener": "john", "closeness": 0.9, "credibility": 0.6},
+    {"speaker": "john", "listener": "micah", "closeness": 0.5, "credibility": 0.5},
+    {"speaker": "micah", "listener": "john", "closeness": 0.5, "credibility": 0.5},
+    {"speaker": "john", "listener": "makarov", "closeness": 0.3, "credibility": 0.4},
+    {"speaker": "makarov", "listener": "john", "closeness": 0.3, "credibility": 0.4},
+    {"speaker": "sadie", "listener": "jack", "closeness": 0.6, "credibility": 0.8},
+    {"speaker": "jack", "listener": "sadie", "closeness": 0.6, "credibility": 0.6},
+    {"speaker": "sadie", "listener": "micah", "closeness": 0.2, "credibility": 0.3},
+    {"speaker": "micah", "listener": "sadie", "closeness": 0.2, "credibility": 0.1},
+    {"speaker": "swanson", "listener": "soap", "closeness": 0.5, "credibility": 0.5},
+    {"speaker": "soap", "listener": "swanson", "closeness": 0.5, "credibility": 0.6},
+    {"speaker": "swanson", "listener": "sadie", "closeness": 0.4, "credibility": 0.4},
+    {"speaker": "sadie", "listener": "swanson", "closeness": 0.4, "credibility": 0.5},
+    {"speaker": "soap", "listener": "jack", "closeness": 0.5, "credibility": 0.8},
+    {"speaker": "jack", "listener": "soap", "closeness": 0.5, "credibility": 0.5},
+    {"speaker": "makarov", "listener": "strauss", "closeness": 0.4, "credibility": 0.5},
+    {"speaker": "strauss", "listener": "makarov", "closeness": 0.4, "credibility": 0.3},
+    {"speaker": "micah", "listener": "makarov", "closeness": 0.5, "credibility": 0.5},
+    {"speaker": "makarov", "listener": "micah", "closeness": 0.5, "credibility": 0.5}
+  ]
+} 
+  
+

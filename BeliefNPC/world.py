@@ -90,9 +90,9 @@ def loadWorldFromFile(filename):
     with open(filename, 'r', encoding='utf-8') as f:
         data = json.load(f)
 
-    return buildWordlFromData(data)
+    return buildWorldFromData(data)
 
-def buildWordlFromData(data):
+def buildWorldFromData(data):
     problems = []
 
     facts = loadFacts(data, problems)
