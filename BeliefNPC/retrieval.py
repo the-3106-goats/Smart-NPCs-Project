@@ -107,3 +107,73 @@ class TfidfEmbedder:
         self.fit(texts)
 
         return self.embed(texts) # Returns the TF-IDF vectors for the input texts after fitting the embedder.
+
+class SentenceTransformerEmbedder:
+    # Uses a pre-trained SentenceTransformer model to convert text into dense vector embeddings.
+
+    def __init__(self, modelName="all-MiniLM-L6-v2"):
+        try:
+            from sentence_transformers import SentenceTransformer
+
+        except ImportError as exc:
+            raise ImportError(
+                "sentence-transformers is required for SentenceTransformerEmbedder. "
+                "Install it with: pip install sentence-transformers"
+            ) from exc
+        self.model = SentenceTransformer(modelName)
+
+    def embed(self, texts):
+        embeddings = self.model.encode(texts, normalize_embeddings=True)
+        return [list(map(float, vec)) for vec in embeddings]
+    
+class FactRetriever:
+    # Retrieves the most relevant facts from a collection based on a query, using embeddings and cosine similarity.
+
+    def __init__(self, facts, embedder=None, threshold=0.25):
+        if isinstance(facts, dict):
+            self.facts = list(facts.values())
+
+        else:
+            self.facts = list(facts)
+
+        if not self.facts:
+            raise ValueError("FactRetriever requires at least one Fact")
+        
+        self.embedder = embedder or TfidfEmbedder()
+        self.threshold = threshold
+        factTexts = [fact.text for fact in self.facts]
+
+        if hasattr(self.embedder, "fitTransform"):
+            self.factVectors = self.embedder.fitTransform(factTexts)
+
+        else:
+            self.factVectors = self.embedder.embed(factTexts)
+
+    def retrieve(self, query, topK=3, threshold=None):
+        # Retrieve the top K facts that match the query above the threshold, sorted by similarity score.
+
+        if not query or not query.strip():
+            return []
+        
+        cutoff = self.threshold if threshold is None else threshold
+        queryVec = self.embedder.embed([query])[0]
+        scored = []
+
+        for fact, factVec in zip(self.facts, self.factVectors):
+            score = cosineSimilarity(queryVec, factVec)
+
+            if score >= cutoff:
+                scored.append(RetrievalMatch(fact=fact, score=score))
+
+        scored.sort(key=lambda match: match.score, reverse=True)
+
+        return scored[:topK]
+    
+    def matchFact(self, query, threshold=None):
+        # Returns the single best matching fact for the query, or None if no match exceeds the threshold.
+        matches = self.retrieve(query, topK=1, threshold=threshold)
+
+        if matches:
+            return matches[0] # The first match is the best match since the list is sorted by score.
+        else:
+            return None
