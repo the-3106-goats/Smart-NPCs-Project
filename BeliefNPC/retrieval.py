@@ -6,8 +6,6 @@ If the highest cosine similarity falls below a threshold, the retriever returns 
 so the NPC recognizes it does not have a matching belief."""
 
 import math
-import re
-from dataclasses import dataclass
 
 # Stop words are common words that are filtered out before processing text.
 STOPWORDS = {
