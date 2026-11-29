@@ -1,0 +1,359 @@
+"""Game session state, clue unlocks, trust updates, and turn orchestration."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Callable, Literal
+
+from BeliefNPC.beliefs import BELIEVES_FALSE, BELIEVES_TRUE
+from BeliefNPC.policy import DialogueAction, PolicyWeights, TurnDecision, select_action
+from BeliefNPC.retrieval import FactRetriever, RetrievalMatch
+from BeliefNPC.world import NPC, Fact, Location, World, loadWorldFromFile
+
+SpeechAct = Literal["question", "assertion"]
+
+# A formatter takes (npc, decision, turn_record_or_None) and returns spoken NPC text.
+ResponseFormatter = Callable[[NPC, TurnDecision, "TurnRecord | None"], str]
+
+QUESTION_STARTERS = (
+    "who",
+    "what",
+    "when",
+    "where",
+    "why",
+    "how",
+    "did",
+    "do",
+    "does",
+    "was",
+    "were",
+    "is",
+    "are",
+    "can",
+    "could",
+    "would",
+    "should",
+    "have",
+    "had",
+)
+
+
+def _clamp01(value: float) -> float:
+    return max(0.0, min(1.0, float(value)))
+
+
+def classify_speech_act(text: str) -> SpeechAct:
+    """Classify player text as a 'question' or an 'assertion'."""
+    stripped = text.strip()
+    if not stripped:
+        return "question"
+
+    if stripped.endswith("?"):
+        return "question"
+
+    tokens = [tok.strip(".,!?;:\"'()").lower() for tok in stripped.split()]
+    tokens = [tok for tok in tokens if tok]
+    if not tokens:
+        return "question"
+
+    if tokens[0] in QUESTION_STARTERS:
+        return "question"
+
+    return "assertion"
+
+
+def _infer_claimed_truth_value(text: str, fact: Fact) -> bool:
+    """Infer whether the player is asserting `fact` is true or false."""
+    lowered = f" {text.lower()} "
+    negation_cues = (
+        " not ",
+        " n't ",
+        " never ",
+        " false ",
+        " lie ",
+        " lying ",
+        " wrong ",
+        " didn't ",
+        " wasn't ",
+        " weren't ",
+        " isn't ",
+        " aren't ",
+    )
+    negation_hits = sum(1 for cue in negation_cues if cue in lowered)
+    if negation_hits % 2 == 1:
+        return not bool(fact.truth)
+    return bool(fact.truth)
+
+
+def default_template_response(npc: NPC, decision: TurnDecision) -> str:
+    """Deterministic fallback dialogue when no LLM client is provided."""
+    action = decision.chosen_action
+    fact_text = decision.matched_fact_text or "that matter"
+
+    if action == DialogueAction.ADMIT_UNKNOWN:
+        return f"{npc.name} shakes their head: \"I don't know anything about that.\""
+    if action == DialogueAction.ADMIT_UNSURE:
+        prob_str = f"{decision.probability:.0%}" if decision.probability is not None else "uncertain"
+        return (
+            f"{npc.name} hesitates: \"I can't say for sure about '{fact_text}'—my confidence is only around {prob_str}.\""
+        )
+    if action == DialogueAction.DEFLECT:
+        return f"{npc.name} shifts weight and sidesteps: \"You're asking the wrong questions in the wrong room.\""
+    if action == DialogueAction.REFUSE:
+        return f"{npc.name} jaws tight: \"I'm not getting into that with you.\""
+    if action == DialogueAction.LIE_COVER_STORY:
+        return f"{npc.name} says smoothly: \"{decision.permitted_claim}\""
+    return f"{npc.name} says: \"{decision.permitted_claim or fact_text}\""
+
+
+@dataclass
+class TurnRecord:
+    """Snapshot of a single dialogue/investigation turn for CLI and evaluation."""
+
+    turn_index: int
+    location_id: str
+    npc_id: str
+    player_input: str
+    speech_act: SpeechAct
+    npc_response: str
+    decision: TurnDecision
+    trust_before: float
+    trust_after: float
+    belief_deltas: dict[str, float] = field(default_factory=dict)
+    newly_unlocked: list[str] = field(default_factory=list)
+
+
+class GameSession:
+    """Mutable state for a single playthrough or evaluation run of a World."""
+
+    def __init__(
+        self,
+        world: World,
+        retriever: FactRetriever | None = None,
+        policy_weights: PolicyWeights | None = None,
+        formatter: ResponseFormatter | None = None,
+        retrieval_threshold: float = 0.25,
+    ) -> None:
+        self.world = world
+        self.retriever = retriever or FactRetriever(world.facts, threshold=retrieval_threshold)
+        self.policy_weights = policy_weights or PolicyWeights()
+        self.formatter = formatter or (lambda npc, decision, _rec: default_template_response(npc, decision))
+
+        self.current_location_id: str = world.playerStart
+        self.active_npc_id: str | None = None
+        self.turn_count: int = 0
+        self.history: list[TurnRecord] = []
+
+        self.known_player_facts: set[str] = set()
+        self.trust_by_npc: dict[str, float] = {
+            npc_id: _clamp01(npc.initialTrust) for npc_id, npc in world.NPCs.items()
+        }
+        self.unlocked_facts_by_npc: dict[str, set[str]] = {
+            npc_id: set() for npc_id in world.NPCs
+        }
+
+        for npc in world.NPCs.values():
+            self.evaluate_unlocks(npc)
+
+    @classmethod
+    def from_world_file(
+        cls,
+        path: str,
+        retriever: FactRetriever | None = None,
+        policy_weights: PolicyWeights | None = None,
+        formatter: ResponseFormatter | None = None,
+        retrieval_threshold: float = 0.25,
+    ) -> "GameSession":
+        world = loadWorldFromFile(path)
+        return cls(
+            world=world,
+            retriever=retriever,
+            policy_weights=policy_weights,
+            formatter=formatter,
+            retrieval_threshold=retrieval_threshold,
+        )
+
+    @property
+    def current_location(self) -> Location:
+        return self.world.locations[self.current_location_id]
+
+    @property
+    def active_npc(self) -> NPC | None:
+        if self.active_npc_id is None:
+            return None
+        return self.world.NPCs.get(self.active_npc_id)
+
+    def npcs_here(self) -> list[NPC]:
+        return self.world.npcsAt(self.current_location_id)
+
+    def connected_locations(self) -> list[Location]:
+        return [
+            self.world.locations[loc_id]
+            for loc_id in self.current_location.connections
+            if loc_id in self.world.locations
+        ]
+
+    def move(self, location_id: str) -> Location:
+        """Move the player to a connected location."""
+        if location_id not in self.current_location.connections:
+            raise ValueError(
+                f"Cannot move from '{self.current_location_id}' to '{location_id}': not connected."
+            )
+        self.current_location_id = location_id
+        if self.active_npc is not None and self.active_npc.location != self.current_location_id:
+            self.active_npc_id = None
+        return self.current_location
+
+    def talk_to(self, npc_id: str) -> NPC:
+        """Select an NPC in the current location for conversation."""
+        if npc_id not in self.world.NPCs:
+            raise ValueError(f"Unknown NPC '{npc_id}'.")
+        npc = self.world.NPCs[npc_id]
+        if npc.location != self.current_location_id:
+            raise ValueError(
+                f"{npc.name} is at '{npc.location}', not at current location '{self.current_location_id}'."
+            )
+        self.active_npc_id = npc_id
+        self.evaluate_unlocks(npc)
+        return npc
+
+    def discover_fact(self, fact_id: str) -> None:
+        """Record that the player knows/found a fact and refresh NPC unlock states."""
+        if fact_id not in self.world.facts:
+            raise ValueError(f"Unknown fact '{fact_id}'.")
+        self.known_player_facts.add(fact_id)
+        for npc in self.world.NPCs.values():
+            self.evaluate_unlocks(npc)
+
+    def evaluate_unlocks(self, npc: NPC) -> list[str]:
+        """Check unlock rules for `npc` against `known_player_facts` and return newly unlocked IDs."""
+        unlocked_set = self.unlocked_facts_by_npc.setdefault(npc.npcId, set())
+        newly_unlocked: list[str] = []
+
+        for unlock in npc.unlocks:
+            matched_count = sum(1 for req_id in unlock.required if req_id in self.known_player_facts)
+            if matched_count >= unlock.minRequired:
+                for fact_id in unlock.reveals:
+                    if fact_id not in unlocked_set:
+                        unlocked_set.add(fact_id)
+                        newly_unlocked.append(fact_id)
+
+        return newly_unlocked
+
+    def active_secrets_for(self, npc: NPC) -> set[str]:
+        """Secrets `npc` still guards (i.e., not yet unlocked)."""
+        unlocked = self.unlocked_facts_by_npc.get(npc.npcId, set())
+        return set(npc.secrets) - unlocked
+
+    def active_cover_story_for(self, npc: NPC) -> dict[str, bool]:
+        """Cover-story overrides `npc` still maintains (i.e., not yet unlocked)."""
+        unlocked = self.unlocked_facts_by_npc.get(npc.npcId, set())
+        return {
+            fact_id: val
+            for fact_id, val in npc.coverStory.items()
+            if fact_id not in unlocked
+        }
+
+    def _update_trust_and_beliefs(
+        self,
+        npc: NPC,
+        match: RetrievalMatch | None,
+        speech_act: SpeechAct,
+        player_input: str,
+    ) -> tuple[float, float, dict[str, float]]:
+        """Update NPC beliefs and trust from player input; return (trust_before, trust_after, deltas)."""
+        trust_before = self.trust_by_npc[npc.npcId]
+        before_snapshot = npc.beliefs.snapshot()
+
+        if match is None:
+            return trust_before, trust_before, {}
+
+        fact = match.fact
+        fact_id = fact.factID
+
+        # Both questions and assertions register the topic in the player's investigated facts.
+        self.known_player_facts.add(fact_id)
+
+        if speech_act != "assertion":
+            return trust_before, trust_before, {}
+
+        claimed_value = _infer_claimed_truth_value(player_input, fact)
+        prior_stance = npc.beliefs.stance(fact_id) if npc.beliefs.knowsAbout(fact_id) else None
+        prior_source = npc.beliefs.source(fact_id) if npc.beliefs.knowsAbout(fact_id) else None
+
+        trust_delta = 0.0
+        if prior_stance == BELIEVES_TRUE:
+            trust_delta = 0.05 if claimed_value else (-0.15 if prior_source == "witnessed" else -0.08)
+        elif prior_stance == BELIEVES_FALSE:
+            trust_delta = 0.05 if not claimed_value else (-0.15 if prior_source == "witnessed" else -0.08)
+
+        trust_after = _clamp01(trust_before + trust_delta)
+        self.trust_by_npc[npc.npcId] = trust_after
+
+        reliability = max(0.05, trust_after)
+        npc.beliefs.hear(fact_id, claimed_value, reliability, "told:player")
+
+        after_snapshot = npc.beliefs.snapshot()
+        all_fact_ids = set(before_snapshot) | set(after_snapshot)
+        deltas: dict[str, float] = {}
+        for fid in all_fact_ids:
+            p_before = before_snapshot.get(fid, 0.5)
+            p_after = after_snapshot.get(fid, 0.5)
+            diff = p_after - p_before
+            if abs(diff) > 1e-6:
+                deltas[fid] = round(diff, 4)
+
+        return trust_before, trust_after, deltas
+
+    def step(
+        self,
+        player_input: str,
+        npc_id: str | None = None,
+        formatter: ResponseFormatter | None = None,
+    ) -> TurnRecord:
+        """Process one player turn against `npc_id` (or `active_npc_id`) and return a TurnRecord."""
+        target_id = npc_id or self.active_npc_id
+        if target_id is None:
+            raise ValueError("No active NPC selected. Call talk_to(npc_id) or pass npc_id.")
+
+        npc = self.talk_to(target_id) if npc_id is not None else self.active_npc
+        assert npc is not None
+
+        speech_act = classify_speech_act(player_input)
+        match = self.retriever.matchFact(player_input)
+        trust_before, trust_after, deltas = self._update_trust_and_beliefs(
+            npc, match, speech_act, player_input
+        )
+        newly_unlocked = self.evaluate_unlocks(npc)
+
+        decision: TurnDecision = select_action(
+            query=player_input,
+            npc=npc,
+            trust=trust_after,
+            match=match,
+            belief_state=npc.beliefs,
+            active_secrets=self.active_secrets_for(npc),
+            active_cover_story=self.active_cover_story_for(npc),
+            weights=self.policy_weights,
+        )
+
+        render_fn = formatter or self.formatter
+        self.turn_count += 1
+
+        provisional_record = TurnRecord(
+            turn_index=self.turn_count,
+            location_id=self.current_location_id,
+            npc_id=npc.npcId,
+            player_input=player_input,
+            speech_act=speech_act,
+            npc_response="",
+            decision=decision,
+            trust_before=trust_before,
+            trust_after=trust_after,
+            belief_deltas=deltas,
+            newly_unlocked=newly_unlocked,
+        )
+        provisional_record.npc_response = render_fn(npc, decision, provisional_record)
+
+        self.history.append(provisional_record)
+        return provisional_record
