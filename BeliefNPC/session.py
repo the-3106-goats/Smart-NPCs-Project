@@ -7,7 +7,7 @@ from typing import Callable, Literal
 
 from BeliefNPC.beliefs import BELIEVES_FALSE, BELIEVES_TRUE
 from BeliefNPC.policy import DialogueAction, PolicyWeights, TurnDecision, select_action
-from BeliefNPC.retrieval import FactRetriever, RetrievalMatch
+from BeliefNPC.retrieval import FactRetriever, RetrievalMatch, resolvePronouns
 from BeliefNPC.world import NPC, Fact, Location, World, loadWorldFromFile
 
 SpeechAct = Literal["question", "assertion"]
@@ -62,8 +62,8 @@ def classify_speech_act(text: str) -> SpeechAct:
     return "assertion"
 
 
-def _infer_claimed_truth_value(text: str, fact: Fact) -> bool:
-    """Infer whether the player is asserting `fact` is true or false."""
+def _infer_claimed_truth_value(text: str) -> bool:
+    """True if the player asserts the fact as stated; False if they negate it."""
     lowered = f" {text.lower()} "
     negation_cues = (
         " not ",
@@ -80,9 +80,7 @@ def _infer_claimed_truth_value(text: str, fact: Fact) -> bool:
         " aren't ",
     )
     negation_hits = sum(1 for cue in negation_cues if cue in lowered)
-    if negation_hits % 2 == 1:
-        return not bool(fact.truth)
-    return bool(fact.truth)
+    return negation_hits % 2 == 0   # no negation -> the player claims the fact is true
 
 
 def default_template_response(npc: NPC, decision: TurnDecision) -> str:
@@ -151,6 +149,7 @@ class GameSession:
         self.unlocked_facts_by_npc: dict[str, set[str]] = {
             npc_id: set() for npc_id in world.NPCs
         }
+        self.mentioned_to_npc: dict[str, set[str]] = {npc_id: set() for npc_id in world.NPCs}
 
         for npc in world.NPCs.values():
             self.evaluate_unlocks(npc)
@@ -230,8 +229,9 @@ class GameSession:
         unlocked_set = self.unlocked_facts_by_npc.setdefault(npc.npcId, set())
         newly_unlocked: list[str] = []
 
+        mentioned = self.mentioned_to_npc.get(npc.npcId, set())
         for unlock in npc.unlocks:
-            matched_count = sum(1 for req_id in unlock.required if req_id in self.known_player_facts)
+            matched_count = sum(1 for req_id in unlock.required if req_id in mentioned)
             if matched_count >= unlock.minRequired:
                 for fact_id in unlock.reveals:
                     if fact_id not in unlocked_set:
@@ -271,13 +271,14 @@ class GameSession:
         fact = match.fact
         fact_id = fact.factID
 
-        # Both questions and assertions register the topic in the player's investigated facts.
-        self.known_player_facts.add(fact_id)
+         # you can only use clues you've actually learned
+        if fact_id in self.known_player_facts:           
+            self.mentioned_to_npc[npc.npcId].add(fact_id)
 
         if speech_act != "assertion":
             return trust_before, trust_before, {}
 
-        claimed_value = _infer_claimed_truth_value(player_input, fact)
+        claimed_value = _infer_claimed_truth_value(player_input)
         prior_stance = npc.beliefs.stance(fact_id) if npc.beliefs.knowsAbout(fact_id) else None
         prior_source = npc.beliefs.source(fact_id) if npc.beliefs.knowsAbout(fact_id) else None
 
@@ -320,7 +321,7 @@ class GameSession:
         assert npc is not None
 
         speech_act = classify_speech_act(player_input)
-        match = self.retriever.matchFact(player_input)
+        match = self.retriever.matchFactForNpc(resolvePronouns(player_input, npc.name), npc.beliefs)
         trust_before, trust_after, deltas = self._update_trust_and_beliefs(
             npc, match, speech_act, player_input
         )
@@ -336,6 +337,10 @@ class GameSession:
             active_cover_story=self.active_cover_story_for(npc),
             weights=self.policy_weights,
         )
+
+
+        if decision.chosen_action == DialogueAction.ANSWER_TRUTHFULLY and decision.matched_fact_id:
+            self.known_player_facts.add(decision.matched_fact_id)
 
         render_fn = formatter or self.formatter
         self.turn_count += 1

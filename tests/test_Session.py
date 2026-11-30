@@ -114,8 +114,9 @@ def test_assertion_updates_beliefs_and_trust():
     assert "clue_a" in rec.belief_deltas
 
 
-def test_unlock_reveals_secret_when_requirement_met():
+def test_unlock_reveals_secret_once_clue_is_learned_and_mentioned():
     session = make_session()
+    session.discover_fact("clue_a")          
     session.move("study")
     session.talk_to("clerk")
 
@@ -124,3 +125,13 @@ def test_unlock_reveals_secret_when_requirement_met():
     rec = session.step("A notched key was found in the snow by the stables.")
     assert "secret_b" in rec.newly_unlocked
     assert "secret_b" not in session.active_secrets_for(session.world.NPCs["clerk"])
+
+
+def test_mentioning_an_unlearned_clue_does_not_unlock():
+    session = make_session()
+    session.move("study")
+    session.talk_to("clerk")
+
+    rec = session.step("A notched key was found in the snow by the stables.")
+    assert rec.newly_unlocked == []
+    assert "secret_b" in session.active_secrets_for(session.world.NPCs["clerk"])

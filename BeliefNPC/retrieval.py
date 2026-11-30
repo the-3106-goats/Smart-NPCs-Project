@@ -6,6 +6,8 @@ If the highest cosine similarity falls below a threshold, the retriever returns 
 so the NPC recognizes it does not have a matching belief."""
 
 import math
+import re
+
 
 # Stop words are common words that are filtered out before processing text.
 STOPWORDS = {
@@ -37,6 +39,11 @@ def cosineSimilarity(vecA, vecB):
         return 0.0
     
     return dot / (normA * normB)
+
+def resolvePronouns(question, npcName):
+    """Facts use names, players say "you": map you/your onto the NPC being asked."""
+    question = re.sub(r"\byour\b", npcName + "'s", question, flags=re.IGNORECASE)
+    return re.sub(r"\byou\b", npcName, question, flags=re.IGNORECASE)
 
 class RetrievalMatch:
     # Represents a match between a player input and a world fact, with the similarity score.
@@ -175,3 +182,21 @@ class FactRetriever:
             return matches[0] # The first match is the best match since the list is sorted by score.
         else:
             return None
+
+    def matchFactForNpc(self, query, beliefState, margin=0.08, threshold=None):
+        # Best match, but if several facts score within `margin` of the best one,
+        # prefer a fact this NPC actually has a belief about. If none of the
+        # near-ties are known, return the best match so the NPC can say "I don't know".
+        matches = self.retrieve(query, topK=5, threshold=threshold)
+
+        if not matches:
+            return None
+
+        best = matches[0]
+        nearTies = [m for m in matches if m.score >= best.score - margin]
+
+        for match in nearTies:  # already sorted best-first
+            if beliefState.knowsAbout(match.fact.factID):
+                return match
+
+        return best

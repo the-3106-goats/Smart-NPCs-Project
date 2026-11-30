@@ -247,12 +247,11 @@ def select_action(
     eligible: list[DialogueAction] = []
     for action in DialogueAction:
         if action == DialogueAction.LIE_COVER_STORY and not has_cover:
-            continue
+                continue
         if action in (DialogueAction.ANSWER_TRUTHFULLY, DialogueAction.ADMIT_UNSURE) and not knows_about:
-            continue
-        if action == DialogueAction.ADMIT_UNKNOWN and knows_about and stance != UNSURE:
-            # Allow ADMIT_UNKNOWN when no match or stance is UNKNOWN/UNSURE.
-            pass
+                continue
+        if action == DialogueAction.ANSWER_TRUTHFULLY and is_secret:
+                continue 
         eligible.append(action)
 
     # Prefer safer non-fabricating/non-leaking actions on exact ties.
