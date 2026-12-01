@@ -4,6 +4,7 @@
 import random
 from BeliefNPC.beliefs import BELIEVES_FALSE, BELIEVES_TRUE
 
+# This class represents a gossip event where one NPC tells another NPC about a fact, potentially influencing their belief in that fact.
 class GossipEvent:
     def __init__(self, speakerId, listenerId, factId, claimedValue, reliability, probBefore, probAfter, distorted):
         self.speakerId = speakerId
