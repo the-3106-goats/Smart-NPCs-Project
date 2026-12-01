@@ -11,5 +11,10 @@ Project Report Link: https://docs.google.com/document/d/1-p6DU6cdsSfA-vlw8l6n-lw
 
 # Requirements
 
+- pytest==9.2.0
+- sentence-transformers==6.3.0
+
+Use Conda to install these dependencies in a new environment.
+
 # Developer / Tester Instructions:
 
