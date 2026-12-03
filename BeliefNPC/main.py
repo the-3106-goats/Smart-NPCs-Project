@@ -1,5 +1,5 @@
 """Dual-pane interactive CLI for Belief-Driven NPCs."""
-
+# paste python -m BeliefNPC.main worlds/hollowPine.json --no-llm to run
 from __future__ import annotations
 
 import argparse
