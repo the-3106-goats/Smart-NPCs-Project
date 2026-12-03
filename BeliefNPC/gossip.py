@@ -100,3 +100,12 @@ def propagateGossip(world, rounds=1, decay=0.85, distortionRate=0.05, seed=None,
             )
 
     return events # This is used to log the gossip events for analysis or debugging purposes
+
+def format_gossip_event(event: GossipEvent, world) -> str:
+    fact_text = world.facts[event.factId].text if event.factId in world.facts else event.factId
+    polarity = "true" if event.claimedValue else "false"
+    tag = " (distorted)" if event.distorted else ""
+    return (
+        f"{event.speakerId} told {event.listenerId} that '{fact_text}' is {polarity}{tag} "
+        f"[P: {event.probBefore:.2f} -> {event.probAfter:.2f}]."
+    )

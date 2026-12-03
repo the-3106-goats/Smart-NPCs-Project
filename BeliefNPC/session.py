@@ -151,6 +151,10 @@ class GameSession:
         }
         self.mentioned_to_npc: dict[str, set[str]] = {npc_id: set() for npc_id in world.NPCs}
 
+        self.gossip_notes_by_npc: dict[str, list[str]] = {
+            npc_id: [] for npc_id in world.NPCs
+        }
+
         for npc in world.NPCs.values():
             self.evaluate_unlocks(npc)
 
