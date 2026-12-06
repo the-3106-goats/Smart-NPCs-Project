@@ -55,3 +55,17 @@ def test_zero_closeness_edges_never_fire():
         edge.closeness = 0.0
 
     assert propagateGossip(world, rounds=3, seed=1) == []
+
+
+def test_seen_pairs_prevents_repeat_gossip_compounding():
+    world = loadWorldFromFile(WORLD_PATH)
+    seen = set()
+
+    first_round = propagateGossip(world, rounds=1, seed=10, seenPairs=seen)
+    assert len(first_round) > 0
+    first_triples = {(e.speakerId, e.listenerId, e.factId) for e in first_round}
+    assert first_triples.issubset(seen)
+
+    second_round = propagateGossip(world, rounds=1, seed=10, seenPairs=seen)
+    second_triples = {(e.speakerId, e.listenerId, e.factId) for e in second_round}
+    assert first_triples.isdisjoint(second_triples)

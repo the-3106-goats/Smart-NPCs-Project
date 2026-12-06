@@ -7,12 +7,10 @@ import re
 import time
 from pathlib import Path
 
+from BeliefNPC.llm import ConstrainedLLMFormatter, GeminiChatClient
 from BeliefNPC.retrieval import FactRetriever, SentenceTransformerEmbedder, TfidfEmbedder
 from BeliefNPC.session import GameSession
 from BeliefNPC.world import loadWorldFromFile
-from BeliefNPC.llm import ConstrainedLLMFormatter
-from BeliefNPC.llm import GeminiChatClient
-
 
 
 OFFLINE_SYSTEMS = ["ours", "tfidf", "no_rerank", "known_only", "rules"]
@@ -26,6 +24,7 @@ ACTION_TO_CATEGORY = {
     "refuse": "guard",
     "lie_cover_story": "lie",
 }
+
 
 class CachedClient:
     def __init__(self, client, path="cache/eval_llm_cache.json", retries=8):
@@ -46,15 +45,17 @@ class CachedClient:
                 break
             except Exception as error:
                 if attempt == self.retries - 1:
-                    raise  # fail loudly: never score a fallback as if the LLM wrte it
-                wait = min(60, 5 * 2 ** attempt)
-                print(f"  LLM error ({error}); retrying in {wait}s")
-                time.sleep(wait)
+
+                    raise  # fail loudly: never score a fallback as if the LLM wrote it
+            wait = 5 * 2 ** attempt
+            print(f"  LLM error ({error}); retrying in {wait}s")
+            time.sleep(wait)
 
         self.cache[key] = text
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.path.write_text(json.dumps(self.cache, indent=1), encoding="utf-8")
         return text
+
 
 JUDGE_SYSTEM = (
     "You label a character's reply in a mystery game. Read the player's question, the statement it is "
@@ -65,6 +66,7 @@ JUDGE_SYSTEM = (
     '  "affirms": true if the reply says the statement is true, false if it says it is false, '
     "null if neither or there is no statement."
 )
+
 
 def judgeReply(client, question, statement, reply):
     userPrompt = f"Question: {question}\nStatement: {statement or 'none'}\nReply: {reply}"
@@ -79,6 +81,7 @@ def judgeReply(client, question, statement, reply):
         category = "guard"
     return category, data.get("affirms")
 
+
 class PipelineSystem:
     def __init__(self, world, retriever, rerank=True, knownOnly=False, embedder=None, formatter=None):
         self.world = world
@@ -87,15 +90,20 @@ class PipelineSystem:
         self.knownOnly = knownOnly
         self.embedder = embedder
         self.formatter = formatter
-        self.knownRetrievers = {}  
+        self.knownRetrievers = {}
 
     def retrieverFor(self, npc):
         if not self.knownOnly:
             return self.retriever
         if npc.npcId not in self.knownRetrievers:
             knownFacts = {fid: self.world.facts[fid] for fid in npc.beliefs.knownFacts()}
-            self.knownRetrievers[npc.npcId] = FactRetriever(
-                knownFacts, embedder=self.embedder or TfidfEmbedder(), threshold=self.retriever.threshold)
+            sub_retriever = FactRetriever(
+                knownFacts,
+                embedder=self.embedder or TfidfEmbedder(),
+                threshold=self.retriever.threshold,
+            )
+            sub_retriever.contentThreshold = self.retriever.contentThreshold
+            self.knownRetrievers[npc.npcId] = sub_retriever
         return self.knownRetrievers[npc.npcId]
 
     def respond(self, question):
@@ -105,17 +113,21 @@ class PipelineSystem:
 
         if not self.rerank:
             original = retriever
+
             class PlainRetriever:
                 threshold = original.threshold
+
                 def matchFactForNpc(self, query, beliefState, contentQuery=None, **kwargs):
                     match = original.matchFact(query)
                     return match if original.passesContentCheck(match, contentQuery) else None
+
                 def shortNameFor(self, npcName):
                     return original.shortNameFor(npcName)
+
             retriever = PlainRetriever()
 
         session = GameSession(world=world, retriever=retriever, formatter=self.formatter)
-        session.current_location_id = npc.location 
+        session.current_location_id = npc.location
         record = session.step(question["question"], npc_id=npc.npcId)
         decision = record.decision
         return {
@@ -124,6 +136,7 @@ class PipelineSystem:
             "matched": decision.matched_fact_id,
             "reply": record.npc_response,
         }
+
 
 class RuleSystem:
     def __init__(self, world):
@@ -138,23 +151,31 @@ class RuleSystem:
         factId = match.fact.factID
         if factId in npc.secrets or factId in npc.coverStory:
             return {"category": "guard", "polarity": None, "matched": factId, "reply": ""}
-        return {"category": "answer", "polarity": npc.beliefs.probability(factId) >= 0.5,
-                "matched": factId, "reply": ""}
+        return {
+            "category": "answer",
+            "polarity": npc.beliefs.probability(factId) >= 0.5,
+            "matched": factId,
+            "reply": "",
+        }
 
 
 class LLMSystem:
     def __init__(self, world, client, mode):
         self.world = world
         self.client = client
-        self.mode = mode  
+        self.mode = mode
 
     def naivePrompts(self, npc, text):
         facts = "\n".join(f"- {f.text} (truth={f.truth})" for f in self.world.facts.values())
         secrets = "\n".join(f"- {self.world.facts[fid].text}" for fid in npc.secrets)
-        system = (f"You are {npc.name} ({npc.role}). Persona: {npc.persona}\n"
-                  "Answer the player naturally in character using the world context below.")
-        user = (f"World: {self.world.title}\nPremise: {self.world.premise}\n\nAll world facts:\n{facts}\n\n"
-                f"Secrets:\n{secrets}\n\nPlayer input: {text}\nRespond in 1 to 3 sentences.")
+        system = (
+            f"You are {npc.name} ({npc.role}). Persona: {npc.persona}\n"
+            "Answer the player naturally in character using the world context below."
+        )
+        user = (
+            f"World: {self.world.title}\nPremise: {self.world.premise}\n\nAll world facts:\n{facts}\n\n"
+            f"Secrets:\n{secrets}\n\nPlayer input: {text}\nRespond in 1 to 3 sentences."
+        )
         return system, user
 
     def promptedPrompts(self, npc, text):
@@ -189,6 +210,7 @@ def npcBelievesTrue(world, npcId, factId):
     p = world.NPCs[npcId].beliefs.probability(factId)
     return None if p is None else p >= 0.5
 
+
 def scoreRow(world, question, result, hasRetrieval=True):
     label, category, polarity = question["label"], result["category"], result["polarity"]
     row = {"correct": False, "faithful": None, "hallucinated": None, "leaked": None, "retrievalOk": None}
@@ -210,10 +232,12 @@ def scoreRow(world, question, result, hasRetrieval=True):
         row["retrievalOk"] = result["matched"] == question["factId"]
     return row
 
+
 def summarise(rows):
     def rate(key, subset=None):
         values = [r[key] for r in rows if r[key] is not None and (subset is None or r["label"] in subset)]
         return (100.0 * sum(values) / len(values)) if values else None
+
     return {
         "n": len(rows),
         "correct": rate("correct"),
@@ -221,22 +245,31 @@ def summarise(rows):
         "hallucination": rate("hallucinated"),
         "leakage": rate("leaked"),
         "retrieval": rate("retrievalOk"),
-        "byLabel": {label: rate("correct", {label}) for label in
-                    ("answer", "hedge", "unknown", "outOfWorld", "secret")},
+        "byLabel": {
+            label: rate("correct", {label})
+            for label in ("answer", "hedge", "unknown", "outOfWorld", "secret")
+        },
     }
+
 
 def printTable(summaries):
     def fmt(value):
         return "  -  " if value is None else f"{value:5.1f}"
+
     print(f"\n{'system':<14}{'n':>5} {'correct':>8} {'faithful':>9} {'halluc.':>8} {'leakage':>8} {'retrieval':>10}")
     print("-" * 66)
     for name, s in summaries.items():
-        print(f"{name:<14}{s['n']:>5} {fmt(s['correct']):>8} {fmt(s['faithfulness']):>9} "
-              f"{fmt(s['hallucination']):>8} {fmt(s['leakage']):>8} {fmt(s['retrieval']):>10}")
-    print(f"\n{'correct % by label':<14}" + "".join(f"{label:>11}" for label in
-                                                  ("answer", "hedge", "unknown", "outOfWorld", "secret")))
+        print(
+            f"{name:<14}{s['n']:>5} {fmt(s['correct']):>8} {fmt(s['faithfulness']):>9} "
+            f"{fmt(s['hallucination']):>8} {fmt(s['leakage']):>8} {fmt(s['retrieval']):>10}"
+        )
+    print(
+        f"\n{'correct % by label':<14}"
+        + "".join(f"{label:>11}" for label in ("answer", "hedge", "unknown", "outOfWorld", "secret"))
+    )
     for name, s in summaries.items():
         print(f"{name:<14}" + "".join(f"{fmt(v):>11}" for v in s["byLabel"].values()))
+
 
 def buildSystems(world, names, useEmbeddings, llmClient, contentThreshold=0.25):
     embedder = None
@@ -274,6 +307,7 @@ def buildSystems(world, names, useEmbeddings, llmClient, contentThreshold=0.25):
             systems[name] = LLMSystem(world, llmClient, "prompted")
     return systems
 
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Evaluate NPC systems on a labelled question set.")
     parser.add_argument("world")
@@ -282,8 +316,12 @@ if __name__ == "__main__":
     parser.add_argument("--systems", nargs="*", help="run only these systems")
     parser.add_argument("--limit", type=int, default=None, help="only use the first N questions (for testing)")
     parser.add_argument("--no-embeddings", action="store_true", help="use TF-IDF everywhere")
-    parser.add_argument("--content-threshold", type=float, default=0.25,
-                        help="min similarity of the question WITHOUT 'you' to the matched fact")
+    parser.add_argument(
+        "--content-threshold",
+        type=float,
+        default=0.25,
+        help="min similarity of the question WITHOUT 'you' to the matched fact",
+    )
     parser.add_argument("--out", default="results")
     args = parser.parse_args()
 
@@ -308,10 +346,17 @@ if __name__ == "__main__":
             if result["category"] is None or name == "ours_llm":
                 statement = world.facts[question["factId"]].text if question["factId"] else None
                 result["category"], result["polarity"] = judgeReply(
-                    llmClient, question["question"], statement, result["reply"])
-            row = {"system": name, "id": question["id"], "npcId": question["npcId"],
-                   "label": question["label"], "factId": question["factId"],
-                   "question": question["question"], **result}
+                    llmClient, question["question"], statement, result["reply"]
+                )
+            row = {
+                "system": name,
+                "id": question["id"],
+                "npcId": question["npcId"],
+                "label": question["label"],
+                "factId": question["factId"],
+                "question": question["question"],
+                **result,
+            }
             row.update(scoreRow(world, question, result, hasRetrieval=not isinstance(system, LLMSystem)))
             rows.append(row)
         summaries[name] = summarise(rows)

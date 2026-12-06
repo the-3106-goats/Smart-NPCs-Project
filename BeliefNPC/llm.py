@@ -10,6 +10,8 @@ from BeliefNPC.policy import DialogueAction, TurnDecision
 from BeliefNPC.session import ResponseFormatter, TurnRecord, default_template_response
 from BeliefNPC.world import NPC, World
 
+DEFAULT_GEMINI_MODEL = "gemini-3.8-flash"
+
 
 class ChatClient(Protocol):
     """Minimal structural interface for chat-completion clients."""
@@ -65,7 +67,7 @@ class TemplateFormatter(BaseDialogueFormatter):
 class GeminiChatClient:
     """Thin wrapper around the `google-genai` SDK."""
 
-    def __init__(self, model: str | None = None, api_key: str | None = None) -> None:
+    def __init__(self, model: str = DEFAULT_GEMINI_MODEL, api_key: str | None = None) -> None:
         try:
             from google import genai
         except ImportError as exc:
@@ -239,7 +241,7 @@ def create_default_formatter(
         return ConstrainedLLMFormatter(client=None)
 
     if mode in ("auto", "gemini") and (os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")):
-        client: ChatClient = GeminiChatClient(model=model or "gemini-3.8-flash")
+        client: ChatClient = GeminiChatClient(model=model or DEFAULT_GEMINI_MODEL)
         return ConstrainedLLMFormatter(client=client)
 
     return ConstrainedLLMFormatter(client=None)
