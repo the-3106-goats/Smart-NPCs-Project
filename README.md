@@ -13,6 +13,8 @@ Project Report Link: https://docs.google.com/document/d/1-p6DU6cdsSfA-vlw8l6n-lw
 
 - pytest==9.2.0
 - sentence-transformers==6.3.0
+- google-genai>=2.26.0
+- rich==15.0.0
 
 Use Conda to install these dependencies in a new environment.
 
