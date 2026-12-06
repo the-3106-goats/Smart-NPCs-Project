@@ -204,5 +204,5 @@ def test_hollow_pine_end_to_end_investigation_chain():
     assert "found_key_notched" in r2.newly_unlocked
 
     # 3. Follow up with Jack to obtain found_key_notched
-    r3 = session.step("Is the key notched like a safe key?")
+    r3 = session.step("Does the key you found have a notch filed into it?")
     assert "found_key_notched" in session.known_player_facts

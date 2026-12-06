@@ -1281,7 +1281,7 @@
       "role": "bounty hunter",
       "location": "guest_wing",
       "persona": "Blunt, sharp and fearless. Despises Micah and is quick to blame him for anything.",
-      "initialTrust": 0.5,
+      "initialTrust": 0.8,
       "secrets": [],
       "coverStory": {},
       "beliefs": [

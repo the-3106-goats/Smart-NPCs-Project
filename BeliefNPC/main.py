@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import os
 import sys
+import difflib
 from pathlib import Path
 
 from rich.console import Console, Group
@@ -53,6 +54,9 @@ def _build_dialogue_panel(session: GameSession, last_record: TurnRecord | None) 
 
     lines: list[Text] = []
     header = Text()
+    header.append("You are the investigator.\n", style="bold magenta")
+    if not session.history:                    
+        header.append(f"{session.world.premise}\n\n", style="dim")
     header.append(f"Location: {loc.name} ({loc.locationID})\n", style="bold cyan")
     header.append(f"{loc.description}\n", style="italic")
     header.append("Exits: ", style="bold")
@@ -60,7 +64,7 @@ def _build_dialogue_panel(session: GameSession, last_record: TurnRecord | None) 
     header.append("NPCs Present: ", style="bold")
     header.append(f"{npc_summary}\n")
     active = session.active_npc
-    header.append("Active NPC: ", style="bold")
+    header.append("Talking to: ", style="bold")
     if active is not None:
         trust_val = session.trust_by_npc[active.npcId]
         header.append(f"{active.name} ({active.npcId}) — trust {trust_val:.2f}", style="bold green")
@@ -75,8 +79,8 @@ def _build_dialogue_panel(session: GameSession, last_record: TurnRecord | None) 
         )
         lines.append(unlock_text)
 
-    lines.append(Text("\nRecent Dialogue:", style="bold underline"))
-    recent = session.history[-4:]
+    lines.append(Text("\nRecent dialogue (newest first):", style="bold underline"))
+    recent = list(reversed(session.history[-4:]))   # newest at the top, so it's never cut off
     if not recent:
         lines.append(Text("  No conversation turns yet.", style="dim"))
     else:
@@ -97,6 +101,7 @@ def _build_telemetry_panel(session: GameSession, last_record: TurnRecord | None)
             "  talk <npc_id>\n\n"
             "Other commands:\n"
             "  move <location_id>\n"
+            "  beliefs [npc_id]\n"
             "  gossip [rounds]\n"
             "  clues\n"
             "  accuse <npc_id>\n"
@@ -169,6 +174,55 @@ def _render_dual_pane(console: Console, session: GameSession, last_record: TurnR
     console.clear()
     console.print(layout)
 
+def _show_beliefs(console: Console, session: GameSession, npc_id: str | None) -> None:
+    npc_id = npc_id or session.active_npc_id
+    if npc_id not in session.world.NPCs:
+        console.print("[red]Usage: beliefs <npc_id> (or talk to someone first)[/red]")
+        return
+    npc = session.world.NPCs[npc_id]
+    secrets = session.active_secrets_for(npc)
+    table = Table(title=f"{npc.name}'s beliefs", expand=True)
+    for column in ("fact", "P(true)", "stance", "source", "truth", "notes"):
+        table.add_column(column)
+    for fact_id in sorted(npc.beliefs.knownFacts(), key=lambda f: -npc.beliefs.probability(f)):
+        p = npc.beliefs.probability(fact_id)
+        truth = session.world.facts[fact_id].truth
+        notes = []
+        if fact_id in secrets:
+            notes.append("SECRET")
+        if fact_id in npc.coverStory:
+            notes.append("LIES")
+        if npc.beliefs.inNetwork(fact_id):
+            notes.append("BN")
+        if (p >= 0.75 and not truth) or (p <= 0.25 and truth):
+            notes.append("WRONG")
+        style = "red" if "WRONG" in notes else ("yellow" if "SECRET" in notes else "")
+        table.add_row(fact_id, f"{p:.2f}", npc.beliefs.stance(fact_id), npc.beliefs.source(fact_id) or "",
+                      "T" if truth else "F", " ".join(notes), style=style)
+    console.print(table)
+
+
+def _accuse(console: Console, session: GameSession, npc_id: str) -> bool:
+    solution = session.world.solution
+    if npc_id not in session.world.NPCs:
+        console.print(f"[red]Unknown NPC '{npc_id}'.[/red]")
+        return False
+    evidence = [fid for fid in solution.get("keyEvidence", []) if fid in session.known_player_facts]
+    needed = min(3, len(solution.get("keyEvidence", [])))
+    name = session.world.NPCs[npc_id].name
+    if npc_id != solution.get("culprit"):
+        console.print(Panel(f"You accuse {name}... but the evidence doesn't hold up. The real killer is still free.",
+                            title="Wrong accusation", border_style="red"))
+        return False
+    if len(evidence) < needed:
+        console.print(Panel(f"You may be right about {name}, but you only have {len(evidence)} of the "
+                            f"{needed} pieces of evidence you need. Keep investigating.",
+                            title="Not enough evidence", border_style="yellow"))
+        return False
+    console.print(Panel(f"{name} is guilty. Evidence: " + ", ".join(evidence),
+                        title="Case solved!", border_style="green"))
+    return True
+
 
 def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Interactive dual-pane CLI for BeliefNPC.")
@@ -176,6 +230,7 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--no-llm", action="store_true", help="Use deterministic template responses instead of LLM")
     parser.add_argument("--model", default=None, help="Gemini model name override")
     parser.add_argument("--threshold", type=float, default=None, help="Fact retrieval similarity threshold")
+    parser.add_argument("--seed", type=int, default=7, help="Random seed for gossip, so demo runs repeat exactly")
     return parser.parse_args(argv)
 
 
@@ -201,11 +256,13 @@ def main(argv: list[str] | None = None) -> None:
         sys.exit(1)
 
     last_record: TurnRecord | None = None
+    gossip_rounds_run = 0         
+    gossip_seen: set = set()      
 
     while True:
         _render_dual_pane(console, session, last_record)
         console.print(
-            "[dim]Commands: move <loc_id> | talk <npc_id> | gossip [rounds] | clues | accuse <npc_id> | quit — or type dialogue.[/dim]"
+            "[dim]Commands: move <loc_id> | talk <npc_id> | beliefs \\[npc_id] | gossip \\[rounds] | clues | accuse <npc_id> | quit — or type dialogue.[/dim]"
         )
         try:
             raw = console.input("[bold cyan]> [/bold cyan]").strip()
@@ -225,9 +282,21 @@ def main(argv: list[str] | None = None) -> None:
             console.print(Panel("\n".join(known) or "No clues discovered yet.", title="Discovered Facts"))
             console.input("Press Enter to continue...")
             continue
+        if lower == "beliefs" or lower.startswith("beliefs "):
+            parts = raw.split()
+            _show_beliefs(console, session, parts[1].lower() if len(parts) > 1 else None)
+            console.input("Press Enter to continue...")
+            continue
+
+        if lower.startswith("accuse "):
+            won = _accuse(console, session, raw.split(maxsplit=1)[1].strip())
+            console.input("Press Enter to continue...")
+            if won:
+                break
+            continue
 
         if lower.startswith("move "):
-            target_loc = raw.split(maxsplit=1)[1].strip()
+            target_loc = raw.split(maxsplit=1)[1].strip().lower()
             try:
                 session.move(target_loc)
                 last_record = None
@@ -237,7 +306,7 @@ def main(argv: list[str] | None = None) -> None:
             continue
 
         if lower.startswith("talk "):
-            target_npc = raw.split(maxsplit=1)[1].strip()
+            target_npc = raw.split(maxsplit=1)[1].strip().lower()
             try:
                 session.talk_to(target_npc)
             except ValueError as exc:
@@ -250,17 +319,17 @@ def main(argv: list[str] | None = None) -> None:
             rounds = 1
             if len(parts) > 1 and parts[1].isdigit():
                 rounds = max(1, int(parts[1]))
-            events = propagateGossip(
-                session.world,
-                rounds=rounds,
-                seenPairs=session.gossip_seen_pairs,
-            )
+            events = []
+            for _ in range(rounds):
+                events += propagateGossip(session.world, rounds=1, seed=args.seed + gossip_rounds_run,
+                                          seenPairs=gossip_seen)
+                gossip_rounds_run += 1
             lines_out = []
             for ev in events:
                 before_str = f"{ev.probBefore:.2f}" if ev.probBefore is not None else "N/A"
                 distorted_tag = " (distorted)" if ev.distorted else ""
                 lines_out.append(
-                    f"{ev.speakerId} -> {ev.listenerId} [{ev.factId}]: "
+                    f"{ev.speakerId} -> {ev.listenerId} ({ev.factId}): "
                     f"{before_str} -> {ev.probAfter:.2f}{distorted_tag}"
                 )
             summary = "\n".join(lines_out) or "No new gossip exchanges occurred this round."
@@ -269,7 +338,7 @@ def main(argv: list[str] | None = None) -> None:
             continue
 
         if lower.startswith("accuse "):
-            target_npc = raw.split(maxsplit=1)[1].strip()
+            target_npc = raw.split(maxsplit=1)[1].strip().lower()
             try:
                 outcome = session.accuse(target_npc)
             except ValueError as exc:
@@ -287,6 +356,14 @@ def main(argv: list[str] | None = None) -> None:
                 f"Turns Taken: {outcome['turns_taken']}"
             )
             console.print(Panel(report, title="Final Accusation"))
+            console.input("Press Enter to continue...")
+            continue
+
+        first_word = lower.split()[0]
+        commands = ["move", "talk", "beliefs", "gossip", "clues", "accuse", "quit"]
+        guess = difflib.get_close_matches(first_word, commands, n=1, cutoff=0.8)
+        if guess and first_word not in commands:
+            console.print(f"[yellow]Did you mean '{guess[0]}'?[/yellow]")
             console.input("Press Enter to continue...")
             continue
 

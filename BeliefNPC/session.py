@@ -105,6 +105,14 @@ def default_template_response(npc: NPC, decision: TurnDecision) -> str:
     action = decision.chosen_action
     raw_claim = decision.permitted_claim or decision.matched_fact_text or "that matter"
 
+    if decision.permitted_truth_value is False and decision.permitted_claim:
+        statement = decision.permitted_claim.replace("It is NOT true that: ", "")
+        statement = _personalize_claim(npc, statement).rstrip(".")
+        first_word = statement.split()[0]
+        if first_word in ("The", "A", "An"):          # lowercase only common words, never "I" or names
+            statement = first_word.lower() + statement[len(first_word):]
+        return f"No. It's not true that {statement}."
+
     if action == DialogueAction.ADMIT_UNKNOWN:
         return "I don't know anything about that."
     if action == DialogueAction.ADMIT_UNSURE:
@@ -320,9 +328,9 @@ class GameSession:
 
         trust_delta = 0.0
         if prior_stance == BELIEVES_TRUE:
-            trust_delta = 0.05 if claimed_value else (-0.15 if prior_source == "witnessed" else -0.08)
+            trust_delta = 0.05 if claimed_value else (-0.15 if prior_source == "witnessed" else 0)
         elif prior_stance == BELIEVES_FALSE:
-            trust_delta = 0.05 if not claimed_value else (-0.15 if prior_source == "witnessed" else -0.08)
+            trust_delta = 0.05 if not claimed_value else (-0.15 if prior_source == "witnessed" else 0)
 
         trust_after = _clamp01(trust_before + trust_delta)
         self.trust_by_npc[npc.npcId] = trust_after
