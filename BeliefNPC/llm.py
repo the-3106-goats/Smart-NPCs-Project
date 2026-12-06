@@ -18,7 +18,16 @@ class ChatClient(Protocol):
 
     def generate(self, system_prompt: str, user_prompt: str) -> str:
         """Return generated text given a system prompt and user prompt."""
-        ...
+        if "gemma" in self.model:
+            # Gemma doesn't accept a separate system prompt here, so prepend it to the message.
+            contents, config = f"{system_prompt}\n\n{user_prompt}", {"temperature": 0.0}
+        else:
+            contents, config = user_prompt, {"system_instruction": system_prompt, "temperature": 0.0}
+        response = self._client.models.generate_content(model=self.model, contents=contents, config=config)
+        text = getattr(response, "text", None)
+        if not text:
+            raise RuntimeError("Gemini response contained no text output.")
+        return text.strip()
 
 
 class BaseDialogueFormatter(ABC):
@@ -71,14 +80,19 @@ class GeminiChatClient:
         if not resolved_key:
             raise ValueError("GEMINI_API_KEY or GOOGLE_API_KEY is not set.")
 
-        self.model = model
+        self.model = model or os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
         self._client = genai.Client(api_key=resolved_key)
 
     def generate(self, system_prompt: str, user_prompt: str) -> str:
+        if "gemma" in self.model:
+            contents = f"{system_prompt}\n\n{user_prompt}"
+            config = {"temperature": 0.0}
+        else:
+            contents = user_prompt
+            config = {"system_instruction": system_prompt, "temperature": 0.0}
+
         response = self._client.models.generate_content(
-            model=self.model,
-            contents=user_prompt,
-            config={"system_instruction": system_prompt},
+            model=self.model, contents=contents, config=config
         )
         text = getattr(response, "text", None)
         if not text:
