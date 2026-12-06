@@ -27,7 +27,7 @@ ACTION_TO_CATEGORY = {
 
 
 class CachedClient:
-    def __init__(self, client, path="cache/eval_llm_cache.json", retries=8):
+    def __init__(self, client, path="cache/eval_llm_cache.json", retries=4):
         self.client = client
         self.path = Path(path)
         self.retries = retries
@@ -45,11 +45,10 @@ class CachedClient:
                 break
             except Exception as error:
                 if attempt == self.retries - 1:
-
                     raise  # fail loudly: never score a fallback as if the LLM wrote it
-            wait = 5 * 2 ** attempt
-            print(f"  LLM error ({error}); retrying in {wait}s")
-            time.sleep(wait)
+                wait = 5 * 2 ** attempt
+                print(f"  LLM error ({error}); retrying in {wait}s")
+                time.sleep(wait)
 
         self.cache[key] = text
         self.path.parent.mkdir(parents=True, exist_ok=True)
