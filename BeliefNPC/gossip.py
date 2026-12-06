@@ -81,7 +81,8 @@ def propagateGossip(world, rounds=1, decay=0.85, distortionRate=0.05, seed=None,
             if distorted:
                 claimedValue = not claimedValue
 
-            reliability = edge.credibility * speakerConfidence * decay
+            # trust 0 -> reliability 0.5 (claim tells me nothing); trust 1 -> reliability 1.0
+            reliability = 0.5 + 0.5 * edge.credibility * speakerConfidence * decay
             probBefore = listener.beliefs.probability(factId)
             probAfter = listener.beliefs.hear(
                 factId, claimedValue, reliability, source=f"told:{speaker.npcId}"

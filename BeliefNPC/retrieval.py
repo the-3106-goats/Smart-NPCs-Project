@@ -17,6 +17,12 @@ STOPWORDS = {
     "was", "were", "what", "when", "where", "which", "who", "why", "with"
     }
 
+LISTENER_PHRASES = re.compile(
+    r"\b(do|did|would|can|could) you (know|think|remember|tell me|recall)( if| whether| that)?\b"
+    r"|\bhave you (heard|seen)( if| whether| that)?\b"
+    r"|\btell me( honestly)?\b",
+    re.IGNORECASE)
+
 def tokenize(text, removeStopwords=False):
     # Replace punctuation with spaces so "Bob's study?" becomes ["bob", "s", "study"]
 
@@ -41,7 +47,7 @@ def cosineSimilarity(vecA, vecB):
     return dot / (normA * normB)
 
 def resolvePronouns(question, npcName):
-    """Facts use names, players say "you": map you/your onto the NPC being asked."""
+    question = LISTENER_PHRASES.sub(" ", question)
     question = re.sub(r"\byour\b", npcName + "'s", question, flags=re.IGNORECASE)
     return re.sub(r"\byou\b", npcName, question, flags=re.IGNORECASE)
 
@@ -200,3 +206,11 @@ class FactRetriever:
                 return match
 
         return best
+
+def makeDefaultRetriever(facts, threshold=None):
+    # Sentence embeddings if the model can load; otherwise TF-IDF so the game still runs offline.
+    try:
+        return FactRetriever(facts, embedder=SentenceTransformerEmbedder(),
+                             threshold=0.4 if threshold is None else threshold)
+    except Exception:
+        return FactRetriever(facts, threshold=0.25 if threshold is None else threshold)
