@@ -9,7 +9,7 @@ from BeliefNPC.beliefs import BELIEVES_FALSE, BELIEVES_TRUE
 from BeliefNPC.policy import DialogueAction, PolicyWeights, TurnDecision, select_action
 from BeliefNPC.retrieval import FactRetriever, RetrievalMatch, resolvePronouns
 from BeliefNPC.world import NPC, Fact, Location, World, loadWorldFromFile
-from BeliefNPC.retrieval import makeDefaultRetriever
+from BeliefNPC.retrieval import makeDefaultRetriever, resolvePronouns, removePronouns
 
 SpeechAct = Literal["question", "assertion"]
 
@@ -328,7 +328,10 @@ class GameSession:
         assert npc is not None
 
         speech_act = classify_speech_act(player_input)
-        match = self.retriever.matchFactForNpc(resolvePronouns(player_input, npc.name), npc.beliefs)
+        speakerName = self.retriever.shortNameFor(npc.name)
+        match = self.retriever.matchFactForNpc(
+            resolvePronouns(player_input, speakerName), npc.beliefs,
+            contentQuery=removePronouns(player_input))
         trust_before, trust_after, deltas = self._update_trust_and_beliefs(
             npc, match, speech_act, player_input
         )

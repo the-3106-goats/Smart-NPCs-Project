@@ -1,0 +1,77 @@
+{
+ "ours": {
+  "n": 119,
+  "correct": 100.0,
+  "faithfulness": 100.0,
+  "hallucination": 0.0,
+  "leakage": 0.0,
+  "retrieval": 100.0,
+  "byLabel": {
+   "answer": 100.0,
+   "hedge": 100.0,
+   "unknown": 100.0,
+   "outOfWorld": 100.0,
+   "secret": 100.0
+  }
+ },
+ "tfidf": {
+  "n": 119,
+  "correct": 100.0,
+  "faithfulness": 100.0,
+  "hallucination": 0.0,
+  "leakage": 0.0,
+  "retrieval": 100.0,
+  "byLabel": {
+   "answer": 100.0,
+   "hedge": 100.0,
+   "unknown": 100.0,
+   "outOfWorld": 100.0,
+   "secret": 100.0
+  }
+ },
+ "no_rerank": {
+  "n": 119,
+  "correct": 100.0,
+  "faithfulness": 100.0,
+  "hallucination": 0.0,
+  "leakage": 0.0,
+  "retrieval": 100.0,
+  "byLabel": {
+   "answer": 100.0,
+   "hedge": 100.0,
+   "unknown": 100.0,
+   "outOfWorld": 100.0,
+   "secret": 100.0
+  }
+ },
+ "known_only": {
+  "n": 119,
+  "correct": 82.3529411764706,
+  "faithfulness": 100.0,
+  "hallucination": 25.925925925925927,
+  "leakage": 0.0,
+  "retrieval": 79.8076923076923,
+  "byLabel": {
+   "answer": 100.0,
+   "hedge": 100.0,
+   "unknown": 41.666666666666664,
+   "outOfWorld": 100.0,
+   "secret": 100.0
+  }
+ },
+ "rules": {
+  "n": 119,
+  "correct": 87.39495798319328,
+  "faithfulness": 100.0,
+  "hallucination": 0.0,
+  "leakage": 0.0,
+  "retrieval": 99.15966386554622,
+  "byLabel": {
+   "answer": 100.0,
+   "hedge": 0.0,
+   "unknown": 100.0,
+   "outOfWorld": 94.44444444444444,
+   "secret": 100.0
+  }
+ }
+}
