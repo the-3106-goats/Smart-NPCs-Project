@@ -10,6 +10,7 @@ from BeliefNPC.world import loadWorldFromFile
 ROUNDS = 6
 SEEDS = 40
 
+
 def privateFacts(world):
     results = []
     for factId, fact in world.facts.items():
@@ -21,6 +22,7 @@ def privateFacts(world):
             if stance in (BELIEVES_TRUE, BELIEVES_FALSE):
                 results.append((factId, holders[0].npcId, stance))
     return results
+
 
 def applyGraphVariant(world, variant):
     if variant == "flat":
@@ -44,8 +46,12 @@ def measureSpread(world, targets):
             aware += npc.beliefs.knowsAbout(factId)
             informed += stance == sourceStance
             misinformed += stance in (BELIEVES_TRUE, BELIEVES_FALSE) and stance != sourceStance
-    return {"informed": 100 * informed / total, "misinformed": 100 * misinformed / total,
-            "aware": 100 * aware / total}
+    return {
+        "informed": 100 * informed / total,
+        "misinformed": 100 * misinformed / total,
+        "aware": 100 * aware / total,
+    }
+
 
 def gossipExperiment(baseWorld):
     targets = privateFacts(baseWorld)
@@ -68,19 +74,43 @@ def gossipExperiment(baseWorld):
     print(f"\n{'graph':<12}{'round':>6}{'informed %':>12}{'misinformed %':>15}{'aware %':>9}")
     for row in rows:
         if row["round"] in (0, 1, 3, ROUNDS):
-            print(f"{row['graph']:<12}{row['round']:>6}{row['informed']:>12.1f}"
-                  f"{row['misinformed']:>15.1f}{row['aware']:>9.1f}")
+            print(
+                f"{row['graph']:<12}{row['round']:>6}{row['informed']:>12.1f}"
+                f"{row['misinformed']:>15.1f}{row['aware']:>9.1f}"
+            )
     return rows
 
+
 SCENARIOS = {
+    # hollowPine scenarios
     "sadie": {
         "watch": ["micah_in_study_midnight", "strauss_in_study_midnight"],
         "steps": [("micah_at_poker_until_one", True), ("strauss_left_poker_early", True)],
     },
     "arthur": {
         "watch": ["strauss_killed_dutch", "micah_killed_dutch"],
-        "steps": [("strauss_dropped_key_at_stables", True), ("strauss_paid_makarov", True),
-                  ("strauss_in_study_midnight", True)],
+        "steps": [
+            ("strauss_dropped_key_at_stables", True),
+            ("strauss_paid_makarov", True),
+            ("strauss_in_study_midnight", True),
+        ],
+    },
+    # lebronSecretSauce scenarios
+    "lebron": {
+        "watch": ["bronny_stole_sauce", "curry_stole_sauce"],
+        "steps": [
+            ("curry_on_court_warmup", True),
+            ("bronny_used_keycard", True),
+            ("sauce_in_bronny_duffel", True),
+        ],
+    },
+    "ad": {
+        "watch": ["bronny_stole_sauce"],
+        "steps": [
+            ("weight_room_empty", True),
+            ("bronny_used_keycard", True),
+            ("sauce_in_bronny_duffel", True),
+        ],
     },
 }
 
@@ -97,14 +127,18 @@ def scenarioExperiment(baseWorld, reliability=0.9):
         def record(label):
             probs = [npc.beliefs.probability(fid) for fid in scenario["watch"]]
             print(f"  {label:<36}" + "".join(f"{p:>28.2f}" for p in probs))
-            rows.append({"npc": npcId, "step": label,
-                         **{fid: round(p, 3) for fid, p in zip(scenario["watch"], probs)}})
+            rows.append({
+                "npc": npcId,
+                "step": label,
+                **{fid: round(p, 3) for fid, p in zip(scenario["watch"], probs)},
+            })
 
         record("start")
         for factId, value in scenario["steps"]:
             npc.beliefs.hear(factId, value, reliability, "told:player")
             record(f"+ {factId}")
     return rows
+
 
 def saveCsv(path, rows):
     if not rows:
@@ -116,6 +150,7 @@ def saveCsv(path, rows):
         writer = csv.DictWriter(file, fieldnames=fields)
         writer.writeheader()
         writer.writerows(rows)
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Gossip and belief-update experiments.")

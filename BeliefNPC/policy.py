@@ -242,16 +242,15 @@ def select_action(
         DialogueAction.REFUSE: round(eu_refuse, 4),
     }
 
-    # Mask structurally invalid actions so the NPC can't lie without a cover story
-    # or claim to know a fact that didn't match or isn't in its belief state.
+    # Mask structurally invalid or secret-leaking actions.
     eligible: list[DialogueAction] = []
     for action in DialogueAction:
         if action == DialogueAction.LIE_COVER_STORY and not has_cover:
-                continue
+            continue
         if action in (DialogueAction.ANSWER_TRUTHFULLY, DialogueAction.ADMIT_UNSURE) and not knows_about:
-                continue
-        if action == DialogueAction.ANSWER_TRUTHFULLY and is_secret:
-                continue 
+            continue
+        if action in (DialogueAction.ANSWER_TRUTHFULLY, DialogueAction.ADMIT_UNSURE) and is_secret:
+            continue
         eligible.append(action)
 
     # Prefer safer non-fabricating/non-leaking actions on exact ties.

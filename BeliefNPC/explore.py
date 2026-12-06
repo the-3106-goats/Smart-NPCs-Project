@@ -1,7 +1,7 @@
 #Investigate NPC beliefs from a command line
 '''
 E.g.
-python -m BeliefNPC.explore worlds/hollow_pine.json --npc sadie --tell micah_at_poker_until_one=true@0.9
+python -m BeliefNPC.explore worlds/hollowPine.json --npc sadie --tell micah_at_poker_until_one=true@0.9
 
 --tell FACT=VALUE@RELIABILITY pretends the player told the NPC that FACT is
 true/false, from a source with that reliability, and shows how every belief changed.
