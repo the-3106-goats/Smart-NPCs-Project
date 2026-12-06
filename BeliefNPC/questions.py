@@ -127,8 +127,10 @@ if __name__ == "__main__":
     questions = buildQuestions(world, seed=args.seed)
 
     if args.paraphrase > 0:
+        from BeliefNPC.evaluate import CachedClient
         from BeliefNPC.llm import GeminiChatClient
-        questions = addParaphrases(questions, GeminiChatClient(), count=args.paraphrase)
+        client = CachedClient(GeminiChatClient(), path="cache/paraphrase_cache.json")
+        questions = addParaphrases(questions, client, count=args.paraphrase)
 
     Path(args.output).parent.mkdir(parents=True, exist_ok=True)
     Path(args.output).write_text(json.dumps(questions, indent=1), encoding="utf-8")
