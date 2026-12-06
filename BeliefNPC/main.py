@@ -151,7 +151,7 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("world", nargs="?", default="worlds/hollowPine.json", help="Path to world JSON")
     parser.add_argument("--no-llm", action="store_true", help="Use deterministic template responses instead of LLM")
     parser.add_argument("--model", default=None, help="Gemini model name override")
-    parser.add_argument("--threshold", type=float, default=0.25, help="Fact retrieval similarity threshold")
+    parser.add_argument("--threshold", type=float, default=None, help="Fact retrieval similarity threshold")
     return parser.parse_args(argv)
 
 

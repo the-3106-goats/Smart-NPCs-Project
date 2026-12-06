@@ -17,6 +17,12 @@ STOPWORDS = {
     "was", "were", "what", "when", "where", "which", "who", "why", "with"
     }
 
+LISTENER_PHRASES = re.compile(
+    r"\b(do|did|would|can|could) you (know|think|remember|tell me|recall)( if| whether| that)?\b"
+    r"|\bhave you (heard|seen)( if| whether| that)?\b"
+    r"|\btell me( honestly)?\b",
+    re.IGNORECASE)
+
 def tokenize(text, removeStopwords=False):
     # Replace punctuation with spaces so "Bob's study?" becomes ["bob", "s", "study"]
 
@@ -41,9 +47,13 @@ def cosineSimilarity(vecA, vecB):
     return dot / (normA * normB)
 
 def resolvePronouns(question, npcName):
-    """Facts use names, players say "you": map you/your onto the NPC being asked."""
+    question = LISTENER_PHRASES.sub(" ", question)
     question = re.sub(r"\byour\b", npcName + "'s", question, flags=re.IGNORECASE)
     return re.sub(r"\byou\b", npcName, question, flags=re.IGNORECASE)
+
+def removePronouns(question):
+    question = LISTENER_PHRASES.sub(" ", question)
+    return re.sub(r"\b(you|your|yours|yourself)\b", " ", question, flags=re.IGNORECASE)
 
 class RetrievalMatch:
     # Represents a match between a player input and a world fact, with the similarity score.
@@ -146,6 +156,7 @@ class FactRetriever:
         
         self.embedder = embedder or TfidfEmbedder()
         self.threshold = threshold
+        self.contentThreshold = 0.25
         factTexts = [fact.text for fact in self.facts]
 
         if hasattr(self.embedder, "fitTransform"):
@@ -183,10 +194,8 @@ class FactRetriever:
         else:
             return None
 
-    def matchFactForNpc(self, query, beliefState, margin=0.08, threshold=None):
-        # Best match, but if several facts score within `margin` of the best one,
-        # prefer a fact this NPC actually has a belief about. If none of the
-        # near-ties are known, return the best match so the NPC can say "I don't know".
+    def matchFactForNpc(self, query, beliefState, margin=0.08, threshold=None, contentQuery=None):
+        
         matches = self.retrieve(query, topK=5, threshold=threshold)
 
         if not matches:
@@ -194,9 +203,33 @@ class FactRetriever:
 
         best = matches[0]
         nearTies = [m for m in matches if m.score >= best.score - margin]
+        chosen = best
 
-        for match in nearTies:  # already sorted best-first
+        for match in nearTies:
             if beliefState.knowsAbout(match.fact.factID):
-                return match
+                chosen = match
+                break
 
-        return best
+        return chosen if self.passesContentCheck(chosen, contentQuery) else None
+
+    def passesContentCheck(self, match, contentQuery):
+        if match is None or contentQuery is None or self.contentThreshold is None:
+            return match is not None
+        vector = self.embedder.embed([contentQuery])[0]
+        index = self.facts.index(match.fact)
+        return cosineSimilarity(vector, self.factVectors[index]) >= self.contentThreshold
+
+    def shortNameFor(self, npcName):
+        parts = re.findall(r"[A-Za-z]+", npcName)
+        if not parts:
+            return npcName
+        counts = {part: sum(part.lower() in tokenize(fact.text) for fact in self.facts) for part in parts}
+        return max(parts, key=lambda part: counts[part])
+
+def makeDefaultRetriever(facts, threshold=None):
+    # Sentence embeddings if the model can load; otherwise TF-IDF so the game still runs offline.
+    try:
+        return FactRetriever(facts, embedder=SentenceTransformerEmbedder(),
+                             threshold=0.4 if threshold is None else threshold)
+    except Exception:
+        return FactRetriever(facts, threshold=0.25 if threshold is None else threshold)

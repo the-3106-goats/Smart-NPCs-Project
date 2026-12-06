@@ -9,6 +9,7 @@ from BeliefNPC.beliefs import BELIEVES_FALSE, BELIEVES_TRUE
 from BeliefNPC.policy import DialogueAction, PolicyWeights, TurnDecision, select_action
 from BeliefNPC.retrieval import FactRetriever, RetrievalMatch, resolvePronouns
 from BeliefNPC.world import NPC, Fact, Location, World, loadWorldFromFile
+from BeliefNPC.retrieval import makeDefaultRetriever, resolvePronouns, removePronouns
 
 SpeechAct = Literal["question", "assertion"]
 
@@ -133,7 +134,7 @@ class GameSession:
         retrieval_threshold: float = 0.25,
     ) -> None:
         self.world = world
-        self.retriever = retriever or FactRetriever(world.facts, threshold=retrieval_threshold)
+        self.retriever = retriever or makeDefaultRetriever(world.facts, retrieval_threshold)
         self.policy_weights = policy_weights or PolicyWeights()
         self.formatter = formatter or (lambda npc, decision, _rec: default_template_response(npc, decision))
 
@@ -295,7 +296,9 @@ class GameSession:
         trust_after = _clamp01(trust_before + trust_delta)
         self.trust_by_npc[npc.npcId] = trust_after
 
-        reliability = max(0.05, trust_after)
+        # trust 0 -> reliability 0.5 (claim tells me nothing); trust 1 -> reliability 1.0
+        reliability = 0.5 + 0.5 * trust_after
+
         npc.beliefs.hear(fact_id, claimed_value, reliability, "told:player")
 
         after_snapshot = npc.beliefs.snapshot()
@@ -325,7 +328,10 @@ class GameSession:
         assert npc is not None
 
         speech_act = classify_speech_act(player_input)
-        match = self.retriever.matchFactForNpc(resolvePronouns(player_input, npc.name), npc.beliefs)
+        speakerName = self.retriever.shortNameFor(npc.name)
+        match = self.retriever.matchFactForNpc(
+            resolvePronouns(player_input, speakerName), npc.beliefs,
+            contentQuery=removePronouns(player_input))
         trust_before, trust_after, deltas = self._update_trust_and_beliefs(
             npc, match, speech_act, player_input
         )
