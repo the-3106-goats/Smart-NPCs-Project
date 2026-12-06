@@ -1,11 +1,13 @@
 """Dual-pane interactive CLI for Belief-Driven NPCs."""
-# paste python -m BeliefNPC.main worlds/hollowPine.json --no-llm to run
+# Run: python -m BeliefNPC.main worlds/hollowPine.json --no-llm
 from __future__ import annotations
 
 import argparse
+import os
 import sys
+from pathlib import Path
 
-from rich.console import Console
+from rich.console import Console, Group
 from rich.layout import Layout
 from rich.panel import Panel
 from rich.table import Table
@@ -14,6 +16,29 @@ from rich.text import Text
 from BeliefNPC.gossip import propagateGossip
 from BeliefNPC.llm import TemplateFormatter, create_default_formatter
 from BeliefNPC.session import GameSession, TurnRecord
+
+
+def _load_dotenv(dotenv_path: str | Path = ".env") -> None:
+    """Populate os.environ from a local .env file without overriding existing vars."""
+    path = Path(dotenv_path)
+    if not path.is_file():
+        return
+
+    for raw_line in path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#"):
+            continue
+        if line.startswith("export "):
+            line = line[len("export ") :].strip()
+        if "=" not in line:
+            continue
+
+        key, value = line.split("=", 1)
+        key, value = key.strip(), value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in ("'", '"'):
+            value = value[1:-1]
+        if key and key not in os.environ:
+            os.environ[key] = value
 
 
 def _build_dialogue_panel(session: GameSession, last_record: TurnRecord | None) -> Panel:
@@ -30,12 +55,12 @@ def _build_dialogue_panel(session: GameSession, last_record: TurnRecord | None) 
     header = Text()
     header.append(f"Location: {loc.name} ({loc.locationID})\n", style="bold cyan")
     header.append(f"{loc.description}\n", style="italic")
-    header.append(f"Exits: ", style="bold")
+    header.append("Exits: ", style="bold")
     header.append(f"{exits}\n")
-    header.append(f"NPCs Present: ", style="bold")
+    header.append("NPCs Present: ", style="bold")
     header.append(f"{npc_summary}\n")
     active = session.active_npc
-    header.append(f"Active NPC: ", style="bold")
+    header.append("Active NPC: ", style="bold")
     if active is not None:
         trust_val = session.trust_by_npc[active.npcId]
         header.append(f"{active.name} ({active.npcId}) — trust {trust_val:.2f}", style="bold green")
@@ -51,7 +76,7 @@ def _build_dialogue_panel(session: GameSession, last_record: TurnRecord | None) 
         lines.append(unlock_text)
 
     lines.append(Text("\nRecent Dialogue:", style="bold underline"))
-    recent = session.history[-6:]
+    recent = session.history[-4:]
     if not recent:
         lines.append(Text("  No conversation turns yet.", style="dim"))
     else:
@@ -74,6 +99,7 @@ def _build_telemetry_panel(session: GameSession, last_record: TurnRecord | None)
             "  move <location_id>\n"
             "  gossip [rounds]\n"
             "  clues\n"
+            "  accuse <npc_id>\n"
             "  quit",
             style="dim",
         )
@@ -119,8 +145,6 @@ def _build_telemetry_panel(session: GameSession, last_record: TurnRecord | None)
             util_table.add_row(f"{action.value}{marker}", f"{score:.3f}", style=style)
 
         top_block = Text.from_markup("\n".join(info_lines))
-        from rich.console import Group
-
         return Panel(
             Group(top_block, util_table),
             title="Live AI Telemetry",
@@ -156,6 +180,7 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def main(argv: list[str] | None = None) -> None:
+    _load_dotenv()
     args = _parse_args(argv)
     console = Console()
 
@@ -180,7 +205,7 @@ def main(argv: list[str] | None = None) -> None:
     while True:
         _render_dual_pane(console, session, last_record)
         console.print(
-            "[dim]Commands: move <loc_id> | talk <npc_id> | gossip [rounds] | clues | quit — or type dialogue.[/dim]"
+            "[dim]Commands: move <loc_id> | talk <npc_id> | gossip [rounds] | clues | accuse <npc_id> | quit — or type dialogue.[/dim]"
         )
         try:
             raw = console.input("[bold cyan]> [/bold cyan]").strip()
@@ -225,7 +250,11 @@ def main(argv: list[str] | None = None) -> None:
             rounds = 1
             if len(parts) > 1 and parts[1].isdigit():
                 rounds = max(1, int(parts[1]))
-            events = propagateGossip(session.world, rounds=rounds)
+            events = propagateGossip(
+                session.world,
+                rounds=rounds,
+                seenPairs=session.gossip_seen_pairs,
+            )
             lines_out = []
             for ev in events:
                 before_str = f"{ev.probBefore:.2f}" if ev.probBefore is not None else "N/A"
@@ -234,11 +263,33 @@ def main(argv: list[str] | None = None) -> None:
                     f"{ev.speakerId} -> {ev.listenerId} [{ev.factId}]: "
                     f"{before_str} -> {ev.probAfter:.2f}{distorted_tag}"
                 )
-            summary = "\n".join(lines_out) or "No gossip exchanges occurred this round."
+            summary = "\n".join(lines_out) or "No new gossip exchanges occurred this round."
             console.print(Panel(summary, title=f"Gossip Propagation ({rounds} round(s))"))
             console.input("Press Enter to continue...")
             continue
-        
+
+        if lower.startswith("accuse "):
+            target_npc = raw.split(maxsplit=1)[1].strip()
+            try:
+                outcome = session.accuse(target_npc)
+            except ValueError as exc:
+                console.print(f"[red]{exc}[/red]")
+                console.input("Press Enter to continue...")
+                continue
+
+            verdict = "[bold green]CASE SOLVED![/bold green]" if outcome["solved"] else "[bold red]CASE UNSOLVED[/bold red]"
+            report = (
+                f"{verdict}\n"
+                f"Accused: {outcome['accused_id']} (Culprit: {outcome['expected_culprit']})\n"
+                f"Key Evidence Recall: {outcome['evidence_recall']:.0%} "
+                f"({len(outcome['matched_evidence'])}/{len(outcome['matched_evidence']) + len(outcome['missing_evidence'])})\n"
+                f"Matched Key Evidence: {', '.join(outcome['matched_evidence']) or 'None'}\n"
+                f"Turns Taken: {outcome['turns_taken']}"
+            )
+            console.print(Panel(report, title="Final Accusation"))
+            console.input("Press Enter to continue...")
+            continue
+
         if session.active_npc is None:
             console.print("[yellow]No active NPC. Use 'talk <npc_id>' first.[/yellow]")
             console.input("Press Enter to continue...")

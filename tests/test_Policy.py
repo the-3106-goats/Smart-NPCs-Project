@@ -151,3 +151,29 @@ def test_all_expected_utilities_populated():
         weights=PolicyWeights(),
     )
     assert set(decision.action_utilities.keys()) == set(DialogueAction)
+
+def test_uncertain_secret_never_leaks_via_admit_unsure():
+    # Reproduces Strauss's 0.6 secret belief about dropping his safe key
+    fact = make_fact("strauss_dropped_key", "Strauss dropped his safe key by the stables.", truth=True)
+    state = BeliefState([Belief("strauss_dropped_key", 0.6, "witnessed")])
+    npc = make_npc(
+        beliefs=state,
+        secrets=["strauss_dropped_key"],
+        cover_story={},
+        initial_trust=0.4,
+    )
+
+    decision = select_action(
+        query="Did you drop your safe key by the stables?",
+        npc=npc,
+        trust=0.4,
+        match=RetrievalMatch(fact=fact, score=0.9),
+        belief_state=state,
+        active_secrets={"strauss_dropped_key"},
+        active_cover_story={},
+    )
+    assert decision.chosen_action not in {
+        DialogueAction.ANSWER_TRUTHFULLY,
+        DialogueAction.ADMIT_UNSURE,
+    }
+    assert decision.permitted_claim is None

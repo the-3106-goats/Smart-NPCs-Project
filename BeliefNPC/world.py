@@ -8,12 +8,14 @@ import BeliefNPC.bayes as bayes
 from BeliefNPC.beliefs import Belief, BeliefState
 from BeliefNPC.bayes import networkFromJSON
 
+
 class WorldError(ValueError):
     # this object contains the entire list of problems, in a json, useful for debugging purpose.
 
     def __init__(self, issues):
         self.issues = issues
         super().__init__(f"World has {len(issues)} issues: {issues}")
+
 
 class Fact:
     def __init__(self, factID, text, subject, predicate, obj, truth, tags):
@@ -31,14 +33,16 @@ class Location:
         self.locationID = locationID
         self.name = name
         self.description = description
-        self.connections = connections 
+        self.connections = connections
+
 
 class Unlock:
-    #Facts an npc shares only after a certain number of required facts are known.
+    # Facts an npc shares only after a certain number of required facts are known.
     def __init__(self, required, reveals, minRequired):
         self.required = required
         self.reveals = reveals
         self.minRequired = minRequired
+
 
 class NPC:
     def __init__(self, npcId, name, role, location, persona, beliefs,
@@ -54,6 +58,7 @@ class NPC:
         self.unlocks = unlocks
         self.initialTrust = initialTrust
 
+
 class SocialEdge:
     def __init__(self, speaker, listener, closeness, credibility):
         self.speaker = speaker
@@ -61,9 +66,10 @@ class SocialEdge:
         self.closeness = closeness
         self.credibility = credibility
 
-    #When a speaker share gossip to a listener.
-    #closeness is chance per gossip iteration that a speaker shares gossip
+    # When a speaker share gossip to a listener.
+    # closeness is chance per gossip iteration that a speaker shares gossip
     # credibility is how much listener trusts speaker's word.
+
 
 class World:
     def __init__(self, worldID, title, premise, playerStart, locations, facts, NPCs, socialGraph, solution):
@@ -86,11 +92,13 @@ class World:
     def factsRegarding(self, entity):
         return [fact for fact in self.facts.values() if entity in (fact.subject, fact.obj)]
 
+
 def loadWorldFromFile(filename):
     with open(filename, 'r', encoding='utf-8') as f:
         data = json.load(f)
 
     return buildWorldFromData(data)
+
 
 def buildWorldFromData(data):
     problems = []
@@ -110,13 +118,15 @@ def buildWorldFromData(data):
 
     socialGraph = loadSocialGraph(data, NPCS, problems)
 
-    solution = data.get("solution", None)
+    solution = data.get("solution")
+    if not isinstance(solution, dict):
+        problems.append("World is missing a valid 'solution' object")
+    else:
+        if solution.get("culprit") not in NPCS:
+            problems.append(f"Solution culprit {solution.get('culprit')} is not a valid NPC ID")
 
-    if solution.get("culprit") not in NPCS:
-        problems.append(f"Solution culprit {solution.get('culprit')} is not a valid NPC ID")
-
-    checkFactIds("solution", [solution.get("culpritFact")] + solution.get("keyEvidence", []),
-                 facts, problems)
+        checkFactIds("solution", [solution.get("culpritFact")] + solution.get("keyEvidence", []),
+                     facts, problems)
 
     if data.get("playerStart") not in locations:
         problems.append(f"Player start location {data.get('playerStart')} is not a valid location ID")
@@ -127,10 +137,12 @@ def buildWorldFromData(data):
     return World(data["worldID"], data["title"], data["premise"], data["playerStart"],
                  locations, facts, NPCS, socialGraph, solution)
 
+
 def checkFactIds(owner, factIDs, facts, problems):
     for factID in factIDs:
         if factID not in facts:
             problems.append(f"{owner} references unknown fact ID: {factID}")
+
 
 def loadFacts(data, problems):
     facts = {}
@@ -143,6 +155,7 @@ def loadFacts(data, problems):
                                raw.get("object"), raw.get("truth"), raw.get("tags", []))
 
     return facts
+
 
 def loadLocations(data, problems):
     locations = {}
@@ -160,8 +173,8 @@ def loadLocations(data, problems):
                 problems.append(f"Location {location.locationID} has connection to {connection}, "
                                 f"but {connection} does not have a reciprocal connection")
 
-
     return locations
+
 
 def loadNPC(raw, facts, locations, problems):
     npcId = raw["id"]
@@ -171,7 +184,7 @@ def loadNPC(raw, facts, locations, problems):
         problems.append(f"{owner} has unknown location: {raw.get('location')}")
 
     rawBeliefs = raw.get("beliefs", [])
-    secrets = set(raw.get("secrets",[]))
+    secrets = set(raw.get("secrets", []))
     coverStory = raw.get("coverStory", {})
     checkFactIds(owner, [belief["factId"] for belief in rawBeliefs], facts, problems)
     checkFactIds(f"{owner} secrets", secrets, facts, problems)
@@ -218,6 +231,7 @@ def loadNPC(raw, facts, locations, problems):
     return NPC(npcId, raw.get("name", ""), raw.get("role", ""), raw.get("location"), raw.get("persona", ""),
                beliefs, secrets, coverStory, unlocks, raw.get("initialTrust", 0.5))
 
+
 def loadSocialGraph(data, NPCS, problems):
     edges = []
 
@@ -231,6 +245,5 @@ def loadSocialGraph(data, NPCS, problems):
                 problems.append(f"Social graph edge {raw.get('speaker')}->{raw.get('listener')} has invalid {key}: {raw.get(key)}")
 
         edges.append(SocialEdge(raw.get("speaker"), raw.get("listener"), raw.get("closeness"), raw.get("credibility")))
-
 
     return edges

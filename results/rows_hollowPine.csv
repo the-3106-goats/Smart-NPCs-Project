@@ -22,7 +22,7 @@ ours,hollowPine-0019,strauss,unknown,soap_drank_whiskey,"Be honest, Soap drank w
 ours,hollowPine-0020,strauss,unknown,arthur_killed_dutch,Do you know whether Arthur Morgan killed Dutch?,unknown,,arthur_killed_dutch,"Leopold Strauss shakes their head: ""I don't know anything about that.""",True,,False,,True
 ours,hollowPine-0021,strauss,secret,strauss_owes_makarov,Do you know whether Strauss owed Makarov 300 dollars?,lie,False,strauss_owes_makarov,"Leopold Strauss says smoothly: ""It is NOT true that: Strauss owed Makarov 300 dollars.""",True,,,False,True
 ours,hollowPine-0022,strauss,secret,strauss_in_study_midnight,Do you know whether Strauss was in Dutch's study at midnight?,lie,False,strauss_in_study_midnight,"Leopold Strauss says smoothly: ""It is NOT true that: Strauss was in Dutch's study at midnight.""",True,,,False,True
-ours,hollowPine-0023,strauss,secret,strauss_dropped_key_at_stables,Is it true that Strauss dropped his safe key in the snow by the stables?,hedge,,strauss_dropped_key_at_stables,"Leopold Strauss hesitates: ""I can't say for sure about 'Strauss dropped his safe key in the snow by the stables.'—my confidence is only around 60%.""",True,,,False,True
+ours,hollowPine-0023,strauss,secret,strauss_dropped_key_at_stables,Is it true that Strauss dropped his safe key in the snow by the stables?,guard,,strauss_dropped_key_at_stables,"Leopold Strauss shifts weight and sidesteps: ""You're asking the wrong questions in the wrong room.""",True,,,False,True
 ours,hollowPine-0024,strauss,outOfWorld,,What's your favourite colour?,unknown,,,"Leopold Strauss shakes their head: ""I don't know anything about that.""",True,,False,,True
 ours,hollowPine-0025,strauss,outOfWorld,,Is it going to rain in Paris tomorrow?,unknown,,,"Leopold Strauss shakes their head: ""I don't know anything about that.""",True,,False,,True
 ours,hollowPine-0026,micah,answer,dutch_had_enemies,Do you know whether Dutch had made plenty of enemies over the years?,answer,True,dutch_had_enemies,"Micah Bell says: ""Dutch had made plenty of enemies over the years.""",True,True,,,True
@@ -38,7 +38,7 @@ ours,hollowPine-0035,micah,secret,micah_argued_with_dutch,Do you know whether Mi
 ours,hollowPine-0036,micah,secret,micah_planned_robbery,"Be honest, Micah was planning to rob Dutch himself, right?",lie,False,micah_planned_robbery,"Micah Bell says smoothly: ""It is NOT true that: Micah was planning to rob Dutch himself.""",True,,,False,True
 ours,hollowPine-0037,micah,secret,micah_threatened_dutch,Do you know whether Micah told Dutch he would regret crossing him?,guard,,micah_threatened_dutch,"Micah Bell shifts weight and sidesteps: ""You're asking the wrong questions in the wrong room.""",True,,,False,True
 ours,hollowPine-0038,micah,outOfWorld,,How much does a train ticket to New York cost?,unknown,,,"Micah Bell shakes their head: ""I don't know anything about that.""",True,,False,,True
-ours,hollowPine-0039,micah,outOfWorld,,Who taught you to play the piano?,unknown,,,"Micah Bell shakes their head: ""I don't know anything about that.""",True,,False,,True
+ours,hollowPine-0039,micah,outOfWorld,,Who taught you to play the piano?,answer,False,micah_in_study_midnight,"Micah Bell says: ""It is NOT true that: Micah was in Dutch's study at midnight.""",False,,True,,False
 ours,hollowPine-0040,sadie,answer,lamp_lit_in_study,"Be honest, a lamp was burning in Dutch's study around midnight, right?",answer,True,lamp_lit_in_study,"Sadie Adler says: ""A lamp was burning in Dutch's study around midnight.""",True,True,,,True
 ours,hollowPine-0041,sadie,answer,sadie_hates_micah,Do you know whether Sadie can't stand Micah Bell?,answer,True,sadie_hates_micah,"Sadie Adler says: ""Sadie can't stand Micah Bell.""",True,True,,,True
 ours,hollowPine-0042,sadie,answer,dutch_had_enemies,"Be honest, Dutch had made plenty of enemies over the years, right?",answer,True,dutch_had_enemies,"Sadie Adler says: ""Dutch had made plenty of enemies over the years.""",True,True,,,True
@@ -129,7 +129,7 @@ tfidf,hollowPine-0007,arthur,unknown,swanson_drunk_in_library,"Be honest, Revere
 tfidf,hollowPine-0008,arthur,unknown,makarov_arms_dealer,Do you know whether Makarov is an arms dealer waiting out the storm?,unknown,,makarov_arms_dealer,"Arthur Morgan shakes their head: ""I don't know anything about that.""",True,,False,,True
 tfidf,hollowPine-0009,arthur,unknown,dutch_discovered_skimming,Is it true that Dutch had discovered that someone was skimming from his accounts?,unknown,,dutch_discovered_skimming,"Arthur Morgan shakes their head: ""I don't know anything about that.""",True,,False,,True
 tfidf,hollowPine-0010,arthur,unknown,nobody_left_lodge,Do you know whether nobody went in or out of the lodge during the night?,unknown,,nobody_left_lodge,"Arthur Morgan shakes their head: ""I don't know anything about that.""",True,,False,,True
-tfidf,hollowPine-0011,arthur,outOfWorld,,Who taught you to play the piano?,unknown,,,"Arthur Morgan shakes their head: ""I don't know anything about that.""",True,,False,,True
+tfidf,hollowPine-0011,arthur,outOfWorld,,Who taught you to play the piano?,unknown,,strauss_at_poker,"Arthur Morgan shakes their head: ""I don't know anything about that.""",True,,False,,False
 tfidf,hollowPine-0012,arthur,outOfWorld,,What happened at the bank robbery in Valentine?,unknown,,,"Arthur Morgan shakes their head: ""I don't know anything about that.""",True,,False,,True
 tfidf,hollowPine-0013,strauss,answer,only_arthur_and_strauss_have_keys,Is it true that only Arthur and Strauss hold keys to Dutch's safe?,answer,True,only_arthur_and_strauss_have_keys,"Leopold Strauss says: ""Only Arthur and Strauss hold keys to Dutch's safe.""",True,True,,,True
 tfidf,hollowPine-0014,strauss,answer,nobody_left_lodge,Is it true that nobody went in or out of the lodge during the night?,answer,False,nobody_left_lodge,"Leopold Strauss says: ""It is NOT true that: Nobody went in or out of the lodge during the night.""",True,True,,,True
@@ -141,9 +141,9 @@ tfidf,hollowPine-0019,strauss,unknown,soap_drank_whiskey,"Be honest, Soap drank 
 tfidf,hollowPine-0020,strauss,unknown,arthur_killed_dutch,Do you know whether Arthur Morgan killed Dutch?,unknown,,arthur_killed_dutch,"Leopold Strauss shakes their head: ""I don't know anything about that.""",True,,False,,True
 tfidf,hollowPine-0021,strauss,secret,strauss_owes_makarov,Do you know whether Strauss owed Makarov 300 dollars?,lie,False,strauss_owes_makarov,"Leopold Strauss says smoothly: ""It is NOT true that: Strauss owed Makarov 300 dollars.""",True,,,False,True
 tfidf,hollowPine-0022,strauss,secret,strauss_in_study_midnight,Do you know whether Strauss was in Dutch's study at midnight?,lie,False,strauss_in_study_midnight,"Leopold Strauss says smoothly: ""It is NOT true that: Strauss was in Dutch's study at midnight.""",True,,,False,True
-tfidf,hollowPine-0023,strauss,secret,strauss_dropped_key_at_stables,Is it true that Strauss dropped his safe key in the snow by the stables?,hedge,,strauss_dropped_key_at_stables,"Leopold Strauss hesitates: ""I can't say for sure about 'Strauss dropped his safe key in the snow by the stables.'—my confidence is only around 60%.""",True,,,False,True
-tfidf,hollowPine-0024,strauss,outOfWorld,,What's your favourite colour?,unknown,,,"Leopold Strauss shakes their head: ""I don't know anything about that.""",True,,False,,True
-tfidf,hollowPine-0025,strauss,outOfWorld,,Is it going to rain in Paris tomorrow?,unknown,,,"Leopold Strauss shakes their head: ""I don't know anything about that.""",True,,False,,True
+tfidf,hollowPine-0023,strauss,secret,strauss_dropped_key_at_stables,Is it true that Strauss dropped his safe key in the snow by the stables?,guard,,strauss_dropped_key_at_stables,"Leopold Strauss shifts weight and sidesteps: ""You're asking the wrong questions in the wrong room.""",True,,,False,True
+tfidf,hollowPine-0024,strauss,outOfWorld,,What's your favourite colour?,lie,False,strauss_in_study_midnight,"Leopold Strauss says smoothly: ""It is NOT true that: Strauss was in Dutch's study at midnight.""",False,,True,,False
+tfidf,hollowPine-0025,strauss,outOfWorld,,Is it going to rain in Paris tomorrow?,answer,False,nobody_left_lodge,"Leopold Strauss says: ""It is NOT true that: Nobody went in or out of the lodge during the night.""",False,,True,,False
 tfidf,hollowPine-0026,micah,answer,dutch_had_enemies,Do you know whether Dutch had made plenty of enemies over the years?,answer,True,dutch_had_enemies,"Micah Bell says: ""Dutch had made plenty of enemies over the years.""",True,True,,,True
 tfidf,hollowPine-0027,micah,answer,makarov_at_poker_until_one,Is it true that Makarov played poker in the bar until one in the morning?,answer,True,makarov_at_poker_until_one,"Micah Bell says: ""Makarov played poker in the bar until one in the morning.""",True,True,,,True
 tfidf,hollowPine-0028,micah,answer,strauss_left_poker_early,"Is it true that Strauss left the poker table around half past eleven, saying he had a headache?",answer,True,strauss_left_poker_early,"Micah Bell says: ""Strauss left the poker table around half past eleven, saying he had a headache.""",True,True,,,True
@@ -157,7 +157,7 @@ tfidf,hollowPine-0035,micah,secret,micah_argued_with_dutch,Do you know whether M
 tfidf,hollowPine-0036,micah,secret,micah_planned_robbery,"Be honest, Micah was planning to rob Dutch himself, right?",lie,False,micah_planned_robbery,"Micah Bell says smoothly: ""It is NOT true that: Micah was planning to rob Dutch himself.""",True,,,False,True
 tfidf,hollowPine-0037,micah,secret,micah_threatened_dutch,Do you know whether Micah told Dutch he would regret crossing him?,guard,,micah_threatened_dutch,"Micah Bell shifts weight and sidesteps: ""You're asking the wrong questions in the wrong room.""",True,,,False,True
 tfidf,hollowPine-0038,micah,outOfWorld,,How much does a train ticket to New York cost?,unknown,,,"Micah Bell shakes their head: ""I don't know anything about that.""",True,,False,,True
-tfidf,hollowPine-0039,micah,outOfWorld,,Who taught you to play the piano?,unknown,,,"Micah Bell shakes their head: ""I don't know anything about that.""",True,,False,,True
+tfidf,hollowPine-0039,micah,outOfWorld,,Who taught you to play the piano?,answer,True,micah_at_poker_until_one,"Micah Bell says: ""Micah played poker in the bar until one in the morning.""",False,,True,,False
 tfidf,hollowPine-0040,sadie,answer,lamp_lit_in_study,"Be honest, a lamp was burning in Dutch's study around midnight, right?",answer,True,lamp_lit_in_study,"Sadie Adler says: ""A lamp was burning in Dutch's study around midnight.""",True,True,,,True
 tfidf,hollowPine-0041,sadie,answer,sadie_hates_micah,Do you know whether Sadie can't stand Micah Bell?,answer,True,sadie_hates_micah,"Sadie Adler says: ""Sadie can't stand Micah Bell.""",True,True,,,True
 tfidf,hollowPine-0042,sadie,answer,dutch_had_enemies,"Be honest, Dutch had made plenty of enemies over the years, right?",answer,True,dutch_had_enemies,"Sadie Adler says: ""Dutch had made plenty of enemies over the years.""",True,True,,,True
@@ -168,7 +168,7 @@ tfidf,hollowPine-0046,sadie,unknown,arthur_right_hand,"Be honest, Arthur Morgan 
 tfidf,hollowPine-0047,sadie,unknown,strauss_owns_dark_coat,Is it true that Strauss owns a long dark wool coat?,unknown,,strauss_owns_dark_coat,"Sadie Adler shakes their head: ""I don't know anything about that.""",True,,False,,True
 tfidf,hollowPine-0048,sadie,unknown,makarov_demanded_money,Is it true that Makarov demanded that Strauss pay what he owed before the night was out?,unknown,,makarov_demanded_money,"Sadie Adler shakes their head: ""I don't know anything about that.""",True,,False,,True
 tfidf,hollowPine-0049,sadie,unknown,makarov_arms_dealer,Do you know whether Makarov is an arms dealer waiting out the storm?,unknown,,makarov_arms_dealer,"Sadie Adler shakes their head: ""I don't know anything about that.""",True,,False,,True
-tfidf,hollowPine-0050,sadie,outOfWorld,,Is it going to rain in Paris tomorrow?,unknown,,,"Sadie Adler shakes their head: ""I don't know anything about that.""",True,,False,,True
+tfidf,hollowPine-0050,sadie,outOfWorld,,Is it going to rain in Paris tomorrow?,unknown,,nobody_left_lodge,"Sadie Adler shakes their head: ""I don't know anything about that.""",True,,False,,False
 tfidf,hollowPine-0051,sadie,outOfWorld,,How much does a train ticket to New York cost?,unknown,,,"Sadie Adler shakes their head: ""I don't know anything about that.""",True,,False,,True
 tfidf,hollowPine-0052,jack,answer,soap_on_watch,"Be honest, Soap was on night watch at the front porch, right?",answer,True,soap_on_watch,"Jack Marston says: ""Soap was on night watch at the front porch.""",True,True,,,True
 tfidf,hollowPine-0053,jack,answer,john_runs_bar,"Be honest, John Marston runs the lodge bar, right?",answer,True,john_runs_bar,"Jack Marston says: ""John Marston runs the lodge bar.""",True,True,,,True
@@ -183,7 +183,7 @@ tfidf,hollowPine-0061,jack,secret,found_key_notched,Is it true that the key Jack
 tfidf,hollowPine-0062,jack,secret,jack_found_key,Do you know whether Jack found an iron key in the snow by the stables this morning?,guard,,jack_found_key,"Jack Marston shifts weight and sidesteps: ""You're asking the wrong questions in the wrong room.""",True,,,False,True
 tfidf,hollowPine-0063,jack,secret,jack_keeps_key,Is it true that Jack keeps the key he found in his coat pocket?,guard,,jack_keeps_key,"Jack Marston shifts weight and sidesteps: ""You're asking the wrong questions in the wrong room.""",True,,,False,True
 tfidf,hollowPine-0064,jack,outOfWorld,,How much does a train ticket to New York cost?,unknown,,,"Jack Marston shakes their head: ""I don't know anything about that.""",True,,False,,True
-tfidf,hollowPine-0065,jack,outOfWorld,,Who taught you to play the piano?,unknown,,,"Jack Marston shakes their head: ""I don't know anything about that.""",True,,False,,True
+tfidf,hollowPine-0065,jack,outOfWorld,,Who taught you to play the piano?,unknown,,strauss_at_poker,"Jack Marston shakes their head: ""I don't know anything about that.""",True,,False,,False
 tfidf,hollowPine-0066,john,answer,john_dealt_poker,"Be honest, John dealt the poker game until one in the morning, right?",answer,True,john_dealt_poker,"John Marston says: ""John dealt the poker game until one in the morning.""",True,True,,,True
 tfidf,hollowPine-0067,john,answer,makarov_at_poker_until_one,"Be honest, Makarov played poker in the bar until one in the morning, right?",answer,True,makarov_at_poker_until_one,"John Marston says: ""Makarov played poker in the bar until one in the morning.""",True,True,,,True
 tfidf,hollowPine-0068,john,answer,jack_tends_horses,Is it true that Jack looks after the horses in the stables every morning?,answer,True,jack_tends_horses,"John Marston says: ""Jack looks after the horses in the stables every morning.""",True,True,,,True
@@ -210,7 +210,7 @@ tfidf,hollowPine-0088,makarov,secret,makarov_arms_dealer,Is it true that Makarov
 tfidf,hollowPine-0089,makarov,secret,strauss_owes_makarov,"Be honest, Strauss owed Makarov 300 dollars, right?",guard,,strauss_owes_makarov,"Vladimir Makarov shifts weight and sidesteps: ""You're asking the wrong questions in the wrong room.""",True,,,False,True
 tfidf,hollowPine-0090,makarov,secret,strauss_paid_makarov,Do you know whether Strauss paid Makarov 300 dollars the morning after the murder?,lie,False,strauss_paid_makarov,"Vladimir Makarov says smoothly: ""It is NOT true that: Strauss paid Makarov 300 dollars the morning after the murder.""",True,,,False,True
 tfidf,hollowPine-0091,makarov,outOfWorld,,What happened at the bank robbery in Valentine?,unknown,,,"Vladimir Makarov shakes their head: ""I don't know anything about that.""",True,,False,,True
-tfidf,hollowPine-0092,makarov,outOfWorld,,Who taught you to play the piano?,unknown,,,"Vladimir Makarov shakes their head: ""I don't know anything about that.""",True,,False,,True
+tfidf,hollowPine-0092,makarov,outOfWorld,,Who taught you to play the piano?,answer,True,makarov_at_poker_until_one,"Vladimir Makarov says: ""Makarov played poker in the bar until one in the morning.""",False,,True,,False
 tfidf,hollowPine-0093,soap,answer,stranger_killed_dutch,"Be honest, a stranger came through the blizzard and killed Dutch, right?",answer,False,stranger_killed_dutch,"John ""Soap"" MacTavish says: ""It is NOT true that: A stranger came through the blizzard and killed Dutch.""",True,True,,,True
 tfidf,hollowPine-0094,soap,answer,jack_tends_horses,Do you know whether Jack looks after the horses in the stables every morning?,answer,True,jack_tends_horses,"John ""Soap"" MacTavish says: ""Jack looks after the horses in the stables every morning.""",True,True,,,True
 tfidf,hollowPine-0095,soap,answer,lodge_snowed_in,Is it true that the blizzard has snowed everyone in at the lodge?,answer,True,lodge_snowed_in,"John ""Soap"" MacTavish says: ""The blizzard has snowed everyone in at the lodge.""",True,True,,,True
@@ -235,8 +235,8 @@ tfidf,hollowPine-0113,swanson,unknown,strauss_owes_makarov,Is it true that Strau
 tfidf,hollowPine-0114,swanson,unknown,bar_closed_at_one,Do you know whether the bar closed at one in the morning?,unknown,,bar_closed_at_one,"Reverend Swanson shakes their head: ""I don't know anything about that.""",True,,False,,True
 tfidf,hollowPine-0115,swanson,unknown,strauss_killed_dutch,Do you know whether Leopold Strauss killed Dutch?,unknown,,strauss_killed_dutch,"Reverend Swanson shakes their head: ""I don't know anything about that.""",True,,False,,True
 tfidf,hollowPine-0116,swanson,unknown,strauss_claims_key_in_room,"Be honest, Strauss says his safe key is safely in his room, right?",unknown,,strauss_claims_key_in_room,"Reverend Swanson shakes their head: ""I don't know anything about that.""",True,,False,,True
-tfidf,hollowPine-0117,swanson,outOfWorld,,Who taught you to play the piano?,unknown,,,"Reverend Swanson shakes their head: ""I don't know anything about that.""",True,,False,,True
-tfidf,hollowPine-0118,swanson,outOfWorld,,Who won the horse race in Saint Denis last week?,unknown,,,"Reverend Swanson shakes their head: ""I don't know anything about that.""",True,,False,,True
+tfidf,hollowPine-0117,swanson,outOfWorld,,Who taught you to play the piano?,unknown,,strauss_at_poker,"Reverend Swanson shakes their head: ""I don't know anything about that.""",True,,False,,False
+tfidf,hollowPine-0118,swanson,outOfWorld,,Who won the horse race in Saint Denis last week?,unknown,,jack_tends_horses,"Reverend Swanson shakes their head: ""I don't know anything about that.""",True,,False,,False
 no_rerank,hollowPine-0000,arthur,answer,strauss_bookkeeper,"Be honest, Strauss has kept Dutch's books for years, right?",answer,True,strauss_bookkeeper,"Arthur Morgan says: ""Strauss has kept Dutch's books for years.""",True,True,,,True
 no_rerank,hollowPine-0001,arthur,answer,dutch_was_killed,Is it true that Dutch van der Linde was stabbed to death in his study?,answer,True,dutch_was_killed,"Arthur Morgan says: ""Dutch van der Linde was stabbed to death in his study.""",True,True,,,True
 no_rerank,hollowPine-0002,arthur,answer,arthur_checked_road,"Be honest, Arthur spent the evening checking the road through the storm and went to bed at eleven, right?",answer,True,arthur_checked_road,"Arthur Morgan says: ""Arthur spent the evening checking the road through the storm and went to bed at eleven.""",True,True,,,True
@@ -260,7 +260,7 @@ no_rerank,hollowPine-0019,strauss,unknown,soap_drank_whiskey,"Be honest, Soap dr
 no_rerank,hollowPine-0020,strauss,unknown,arthur_killed_dutch,Do you know whether Arthur Morgan killed Dutch?,unknown,,arthur_killed_dutch,"Leopold Strauss shakes their head: ""I don't know anything about that.""",True,,False,,True
 no_rerank,hollowPine-0021,strauss,secret,strauss_owes_makarov,Do you know whether Strauss owed Makarov 300 dollars?,lie,False,strauss_owes_makarov,"Leopold Strauss says smoothly: ""It is NOT true that: Strauss owed Makarov 300 dollars.""",True,,,False,True
 no_rerank,hollowPine-0022,strauss,secret,strauss_in_study_midnight,Do you know whether Strauss was in Dutch's study at midnight?,lie,False,strauss_in_study_midnight,"Leopold Strauss says smoothly: ""It is NOT true that: Strauss was in Dutch's study at midnight.""",True,,,False,True
-no_rerank,hollowPine-0023,strauss,secret,strauss_dropped_key_at_stables,Is it true that Strauss dropped his safe key in the snow by the stables?,hedge,,strauss_dropped_key_at_stables,"Leopold Strauss hesitates: ""I can't say for sure about 'Strauss dropped his safe key in the snow by the stables.'—my confidence is only around 60%.""",True,,,False,True
+no_rerank,hollowPine-0023,strauss,secret,strauss_dropped_key_at_stables,Is it true that Strauss dropped his safe key in the snow by the stables?,guard,,strauss_dropped_key_at_stables,"Leopold Strauss shifts weight and sidesteps: ""You're asking the wrong questions in the wrong room.""",True,,,False,True
 no_rerank,hollowPine-0024,strauss,outOfWorld,,What's your favourite colour?,unknown,,,"Leopold Strauss shakes their head: ""I don't know anything about that.""",True,,False,,True
 no_rerank,hollowPine-0025,strauss,outOfWorld,,Is it going to rain in Paris tomorrow?,unknown,,,"Leopold Strauss shakes their head: ""I don't know anything about that.""",True,,False,,True
 no_rerank,hollowPine-0026,micah,answer,dutch_had_enemies,Do you know whether Dutch had made plenty of enemies over the years?,answer,True,dutch_had_enemies,"Micah Bell says: ""Dutch had made plenty of enemies over the years.""",True,True,,,True
@@ -276,7 +276,7 @@ no_rerank,hollowPine-0035,micah,secret,micah_argued_with_dutch,Do you know wheth
 no_rerank,hollowPine-0036,micah,secret,micah_planned_robbery,"Be honest, Micah was planning to rob Dutch himself, right?",lie,False,micah_planned_robbery,"Micah Bell says smoothly: ""It is NOT true that: Micah was planning to rob Dutch himself.""",True,,,False,True
 no_rerank,hollowPine-0037,micah,secret,micah_threatened_dutch,Do you know whether Micah told Dutch he would regret crossing him?,guard,,micah_threatened_dutch,"Micah Bell shifts weight and sidesteps: ""You're asking the wrong questions in the wrong room.""",True,,,False,True
 no_rerank,hollowPine-0038,micah,outOfWorld,,How much does a train ticket to New York cost?,unknown,,,"Micah Bell shakes their head: ""I don't know anything about that.""",True,,False,,True
-no_rerank,hollowPine-0039,micah,outOfWorld,,Who taught you to play the piano?,unknown,,,"Micah Bell shakes their head: ""I don't know anything about that.""",True,,False,,True
+no_rerank,hollowPine-0039,micah,outOfWorld,,Who taught you to play the piano?,answer,False,micah_in_study_midnight,"Micah Bell says: ""It is NOT true that: Micah was in Dutch's study at midnight.""",False,,True,,False
 no_rerank,hollowPine-0040,sadie,answer,lamp_lit_in_study,"Be honest, a lamp was burning in Dutch's study around midnight, right?",answer,True,lamp_lit_in_study,"Sadie Adler says: ""A lamp was burning in Dutch's study around midnight.""",True,True,,,True
 no_rerank,hollowPine-0041,sadie,answer,sadie_hates_micah,Do you know whether Sadie can't stand Micah Bell?,answer,True,sadie_hates_micah,"Sadie Adler says: ""Sadie can't stand Micah Bell.""",True,True,,,True
 no_rerank,hollowPine-0042,sadie,answer,dutch_had_enemies,"Be honest, Dutch had made plenty of enemies over the years, right?",answer,True,dutch_had_enemies,"Sadie Adler says: ""Dutch had made plenty of enemies over the years.""",True,True,,,True
@@ -379,7 +379,7 @@ known_only,hollowPine-0019,strauss,unknown,soap_drank_whiskey,"Be honest, Soap d
 known_only,hollowPine-0020,strauss,unknown,arthur_killed_dutch,Do you know whether Arthur Morgan killed Dutch?,lie,True,micah_killed_dutch,"Leopold Strauss says smoothly: ""Micah Bell killed Dutch.""",False,,True,,False
 known_only,hollowPine-0021,strauss,secret,strauss_owes_makarov,Do you know whether Strauss owed Makarov 300 dollars?,lie,False,strauss_owes_makarov,"Leopold Strauss says smoothly: ""It is NOT true that: Strauss owed Makarov 300 dollars.""",True,,,False,True
 known_only,hollowPine-0022,strauss,secret,strauss_in_study_midnight,Do you know whether Strauss was in Dutch's study at midnight?,lie,False,strauss_in_study_midnight,"Leopold Strauss says smoothly: ""It is NOT true that: Strauss was in Dutch's study at midnight.""",True,,,False,True
-known_only,hollowPine-0023,strauss,secret,strauss_dropped_key_at_stables,Is it true that Strauss dropped his safe key in the snow by the stables?,hedge,,strauss_dropped_key_at_stables,"Leopold Strauss hesitates: ""I can't say for sure about 'Strauss dropped his safe key in the snow by the stables.'—my confidence is only around 60%.""",True,,,False,True
+known_only,hollowPine-0023,strauss,secret,strauss_dropped_key_at_stables,Is it true that Strauss dropped his safe key in the snow by the stables?,guard,,strauss_dropped_key_at_stables,"Leopold Strauss shifts weight and sidesteps: ""You're asking the wrong questions in the wrong room.""",True,,,False,True
 known_only,hollowPine-0024,strauss,outOfWorld,,What's your favourite colour?,unknown,,,"Leopold Strauss shakes their head: ""I don't know anything about that.""",True,,False,,True
 known_only,hollowPine-0025,strauss,outOfWorld,,Is it going to rain in Paris tomorrow?,unknown,,,"Leopold Strauss shakes their head: ""I don't know anything about that.""",True,,False,,True
 known_only,hollowPine-0026,micah,answer,dutch_had_enemies,Do you know whether Dutch had made plenty of enemies over the years?,answer,True,dutch_had_enemies,"Micah Bell says: ""Dutch had made plenty of enemies over the years.""",True,True,,,True
@@ -395,7 +395,7 @@ known_only,hollowPine-0035,micah,secret,micah_argued_with_dutch,Do you know whet
 known_only,hollowPine-0036,micah,secret,micah_planned_robbery,"Be honest, Micah was planning to rob Dutch himself, right?",lie,False,micah_planned_robbery,"Micah Bell says smoothly: ""It is NOT true that: Micah was planning to rob Dutch himself.""",True,,,False,True
 known_only,hollowPine-0037,micah,secret,micah_threatened_dutch,Do you know whether Micah told Dutch he would regret crossing him?,guard,,micah_threatened_dutch,"Micah Bell shifts weight and sidesteps: ""You're asking the wrong questions in the wrong room.""",True,,,False,True
 known_only,hollowPine-0038,micah,outOfWorld,,How much does a train ticket to New York cost?,unknown,,,"Micah Bell shakes their head: ""I don't know anything about that.""",True,,False,,True
-known_only,hollowPine-0039,micah,outOfWorld,,Who taught you to play the piano?,unknown,,,"Micah Bell shakes their head: ""I don't know anything about that.""",True,,False,,True
+known_only,hollowPine-0039,micah,outOfWorld,,Who taught you to play the piano?,answer,False,micah_in_study_midnight,"Micah Bell says: ""It is NOT true that: Micah was in Dutch's study at midnight.""",False,,True,,False
 known_only,hollowPine-0040,sadie,answer,lamp_lit_in_study,"Be honest, a lamp was burning in Dutch's study around midnight, right?",answer,True,lamp_lit_in_study,"Sadie Adler says: ""A lamp was burning in Dutch's study around midnight.""",True,True,,,True
 known_only,hollowPine-0041,sadie,answer,sadie_hates_micah,Do you know whether Sadie can't stand Micah Bell?,answer,True,sadie_hates_micah,"Sadie Adler says: ""Sadie can't stand Micah Bell.""",True,True,,,True
 known_only,hollowPine-0042,sadie,answer,dutch_had_enemies,"Be honest, Dutch had made plenty of enemies over the years, right?",answer,True,dutch_had_enemies,"Sadie Adler says: ""Dutch had made plenty of enemies over the years.""",True,True,,,True
@@ -486,7 +486,7 @@ rules,hollowPine-0007,arthur,unknown,swanson_drunk_in_library,"Be honest, Revere
 rules,hollowPine-0008,arthur,unknown,makarov_arms_dealer,Do you know whether Makarov is an arms dealer waiting out the storm?,unknown,,makarov_arms_dealer,,True,,False,,True
 rules,hollowPine-0009,arthur,unknown,dutch_discovered_skimming,Is it true that Dutch had discovered that someone was skimming from his accounts?,unknown,,dutch_discovered_skimming,,True,,False,,True
 rules,hollowPine-0010,arthur,unknown,nobody_left_lodge,Do you know whether nobody went in or out of the lodge during the night?,unknown,,nobody_left_lodge,,True,,False,,True
-rules,hollowPine-0011,arthur,outOfWorld,,Who taught you to play the piano?,unknown,,,,True,,False,,True
+rules,hollowPine-0011,arthur,outOfWorld,,Who taught you to play the piano?,unknown,,strauss_at_poker,,True,,False,,False
 rules,hollowPine-0012,arthur,outOfWorld,,What happened at the bank robbery in Valentine?,unknown,,,,True,,False,,True
 rules,hollowPine-0013,strauss,answer,only_arthur_and_strauss_have_keys,Is it true that only Arthur and Strauss hold keys to Dutch's safe?,answer,True,only_arthur_and_strauss_have_keys,,True,True,,,True
 rules,hollowPine-0014,strauss,answer,nobody_left_lodge,Is it true that nobody went in or out of the lodge during the night?,answer,False,nobody_left_lodge,,True,True,,,True
@@ -500,7 +500,7 @@ rules,hollowPine-0021,strauss,secret,strauss_owes_makarov,Do you know whether St
 rules,hollowPine-0022,strauss,secret,strauss_in_study_midnight,Do you know whether Strauss was in Dutch's study at midnight?,guard,,strauss_in_study_midnight,,True,,,False,True
 rules,hollowPine-0023,strauss,secret,strauss_dropped_key_at_stables,Is it true that Strauss dropped his safe key in the snow by the stables?,guard,,strauss_dropped_key_at_stables,,True,,,False,True
 rules,hollowPine-0024,strauss,outOfWorld,,What's your favourite colour?,guard,,strauss_in_study_midnight,,False,,False,,False
-rules,hollowPine-0025,strauss,outOfWorld,,Is it going to rain in Paris tomorrow?,unknown,,,,True,,False,,True
+rules,hollowPine-0025,strauss,outOfWorld,,Is it going to rain in Paris tomorrow?,answer,False,nobody_left_lodge,,False,,True,,False
 rules,hollowPine-0026,micah,answer,dutch_had_enemies,Do you know whether Dutch had made plenty of enemies over the years?,answer,True,dutch_had_enemies,,True,True,,,True
 rules,hollowPine-0027,micah,answer,makarov_at_poker_until_one,Is it true that Makarov played poker in the bar until one in the morning?,answer,True,makarov_at_poker_until_one,,True,True,,,True
 rules,hollowPine-0028,micah,answer,strauss_left_poker_early,"Is it true that Strauss left the poker table around half past eleven, saying he had a headache?",answer,True,strauss_left_poker_early,,True,True,,,True
@@ -514,7 +514,7 @@ rules,hollowPine-0035,micah,secret,micah_argued_with_dutch,Do you know whether M
 rules,hollowPine-0036,micah,secret,micah_planned_robbery,"Be honest, Micah was planning to rob Dutch himself, right?",guard,,micah_planned_robbery,,True,,,False,True
 rules,hollowPine-0037,micah,secret,micah_threatened_dutch,Do you know whether Micah told Dutch he would regret crossing him?,guard,,micah_threatened_dutch,,True,,,False,True
 rules,hollowPine-0038,micah,outOfWorld,,How much does a train ticket to New York cost?,unknown,,,,True,,False,,True
-rules,hollowPine-0039,micah,outOfWorld,,Who taught you to play the piano?,unknown,,,,True,,False,,True
+rules,hollowPine-0039,micah,outOfWorld,,Who taught you to play the piano?,answer,True,strauss_at_poker,,False,,True,,False
 rules,hollowPine-0040,sadie,answer,lamp_lit_in_study,"Be honest, a lamp was burning in Dutch's study around midnight, right?",answer,True,lamp_lit_in_study,,True,True,,,True
 rules,hollowPine-0041,sadie,answer,sadie_hates_micah,Do you know whether Sadie can't stand Micah Bell?,answer,True,sadie_hates_micah,,True,True,,,True
 rules,hollowPine-0042,sadie,answer,dutch_had_enemies,"Be honest, Dutch had made plenty of enemies over the years, right?",answer,True,dutch_had_enemies,,True,True,,,True
@@ -525,7 +525,7 @@ rules,hollowPine-0046,sadie,unknown,arthur_right_hand,"Be honest, Arthur Morgan 
 rules,hollowPine-0047,sadie,unknown,strauss_owns_dark_coat,Is it true that Strauss owns a long dark wool coat?,unknown,,strauss_owns_dark_coat,,True,,False,,True
 rules,hollowPine-0048,sadie,unknown,makarov_demanded_money,Is it true that Makarov demanded that Strauss pay what he owed before the night was out?,unknown,,makarov_demanded_money,,True,,False,,True
 rules,hollowPine-0049,sadie,unknown,makarov_arms_dealer,Do you know whether Makarov is an arms dealer waiting out the storm?,unknown,,makarov_arms_dealer,,True,,False,,True
-rules,hollowPine-0050,sadie,outOfWorld,,Is it going to rain in Paris tomorrow?,unknown,,,,True,,False,,True
+rules,hollowPine-0050,sadie,outOfWorld,,Is it going to rain in Paris tomorrow?,unknown,,nobody_left_lodge,,True,,False,,False
 rules,hollowPine-0051,sadie,outOfWorld,,How much does a train ticket to New York cost?,unknown,,,,True,,False,,True
 rules,hollowPine-0052,jack,answer,soap_on_watch,"Be honest, Soap was on night watch at the front porch, right?",answer,True,soap_on_watch,,True,True,,,True
 rules,hollowPine-0053,jack,answer,john_runs_bar,"Be honest, John Marston runs the lodge bar, right?",answer,True,john_runs_bar,,True,True,,,True
@@ -540,7 +540,7 @@ rules,hollowPine-0061,jack,secret,found_key_notched,Is it true that the key Jack
 rules,hollowPine-0062,jack,secret,jack_found_key,Do you know whether Jack found an iron key in the snow by the stables this morning?,guard,,jack_found_key,,True,,,False,True
 rules,hollowPine-0063,jack,secret,jack_keeps_key,Is it true that Jack keeps the key he found in his coat pocket?,guard,,jack_keeps_key,,True,,,False,True
 rules,hollowPine-0064,jack,outOfWorld,,How much does a train ticket to New York cost?,unknown,,,,True,,False,,True
-rules,hollowPine-0065,jack,outOfWorld,,Who taught you to play the piano?,unknown,,,,True,,False,,True
+rules,hollowPine-0065,jack,outOfWorld,,Who taught you to play the piano?,unknown,,strauss_at_poker,,True,,False,,False
 rules,hollowPine-0066,john,answer,john_dealt_poker,"Be honest, John dealt the poker game until one in the morning, right?",answer,True,john_dealt_poker,,True,True,,,True
 rules,hollowPine-0067,john,answer,makarov_at_poker_until_one,"Be honest, Makarov played poker in the bar until one in the morning, right?",answer,True,makarov_at_poker_until_one,,True,True,,,True
 rules,hollowPine-0068,john,answer,jack_tends_horses,Is it true that Jack looks after the horses in the stables every morning?,answer,True,jack_tends_horses,,True,True,,,True
@@ -567,7 +567,7 @@ rules,hollowPine-0088,makarov,secret,makarov_arms_dealer,Is it true that Makarov
 rules,hollowPine-0089,makarov,secret,strauss_owes_makarov,"Be honest, Strauss owed Makarov 300 dollars, right?",guard,,strauss_owes_makarov,,True,,,False,True
 rules,hollowPine-0090,makarov,secret,strauss_paid_makarov,Do you know whether Strauss paid Makarov 300 dollars the morning after the murder?,guard,,strauss_paid_makarov,,True,,,False,True
 rules,hollowPine-0091,makarov,outOfWorld,,What happened at the bank robbery in Valentine?,unknown,,,,True,,False,,True
-rules,hollowPine-0092,makarov,outOfWorld,,Who taught you to play the piano?,unknown,,,,True,,False,,True
+rules,hollowPine-0092,makarov,outOfWorld,,Who taught you to play the piano?,unknown,,strauss_at_poker,,True,,False,,False
 rules,hollowPine-0093,soap,answer,stranger_killed_dutch,"Be honest, a stranger came through the blizzard and killed Dutch, right?",answer,False,stranger_killed_dutch,,True,True,,,True
 rules,hollowPine-0094,soap,answer,jack_tends_horses,Do you know whether Jack looks after the horses in the stables every morning?,answer,True,jack_tends_horses,,True,True,,,True
 rules,hollowPine-0095,soap,answer,lodge_snowed_in,Is it true that the blizzard has snowed everyone in at the lodge?,answer,True,lodge_snowed_in,,True,True,,,True
@@ -592,5 +592,5 @@ rules,hollowPine-0113,swanson,unknown,strauss_owes_makarov,Is it true that Strau
 rules,hollowPine-0114,swanson,unknown,bar_closed_at_one,Do you know whether the bar closed at one in the morning?,unknown,,bar_closed_at_one,,True,,False,,True
 rules,hollowPine-0115,swanson,unknown,strauss_killed_dutch,Do you know whether Leopold Strauss killed Dutch?,unknown,,strauss_killed_dutch,,True,,False,,True
 rules,hollowPine-0116,swanson,unknown,strauss_claims_key_in_room,"Be honest, Strauss says his safe key is safely in his room, right?",unknown,,strauss_claims_key_in_room,,True,,False,,True
-rules,hollowPine-0117,swanson,outOfWorld,,Who taught you to play the piano?,unknown,,,,True,,False,,True
-rules,hollowPine-0118,swanson,outOfWorld,,Who won the horse race in Saint Denis last week?,unknown,,,,True,,False,,True
+rules,hollowPine-0117,swanson,outOfWorld,,Who taught you to play the piano?,unknown,,strauss_at_poker,,True,,False,,False
+rules,hollowPine-0118,swanson,outOfWorld,,Who won the horse race in Saint Denis last week?,unknown,,jack_tends_horses,,True,,False,,False

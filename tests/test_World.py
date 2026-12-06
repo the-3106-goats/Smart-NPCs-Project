@@ -66,3 +66,16 @@ def test_reports_secret_npc_does_not_know(rawWorld):
     rawWorld["npcs"][3]["secrets"] = ["strauss_paid_makarov"]  # Sadie doesn't know this
     with pytest.raises(WorldError):
         buildWorldFromData(rawWorld)
+
+
+def test_lebron_secret_sauce_world_loads_validly():
+    world = loadWorldFromFile("worlds/lebronSecretSauce.json")
+    assert world.worldID == "lebronSecretSauce"
+    assert len(world.NPCs) >= 6
+    assert world.solution["culprit"] in world.NPCs
+
+
+def test_reports_missing_solution(rawWorld):
+    rawWorld["solution"] = None
+    with pytest.raises(WorldError):
+        buildWorldFromData(rawWorld)

@@ -2,14 +2,21 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
-from typing import Callable, Literal
+from typing import Any, Callable, Literal
 
 from BeliefNPC.beliefs import BELIEVES_FALSE, BELIEVES_TRUE
 from BeliefNPC.policy import DialogueAction, PolicyWeights, TurnDecision, select_action
-from BeliefNPC.retrieval import FactRetriever, RetrievalMatch, resolvePronouns
-from BeliefNPC.world import NPC, Fact, Location, World, loadWorldFromFile
-from BeliefNPC.retrieval import makeDefaultRetriever, resolvePronouns, removePronouns
+from BeliefNPC.retrieval import (
+    FactRetriever,
+    RetrievalMatch,
+    makeDefaultRetriever,
+    removePronouns,
+    resolvePronouns,
+    tokenize,
+)
+from BeliefNPC.world import NPC, Location, World, loadWorldFromFile
 
 SpeechAct = Literal["question", "assertion"]
 
@@ -36,6 +43,13 @@ QUESTION_STARTERS = (
     "should",
     "have",
     "had",
+)
+
+NEGATION_PATTERN = re.compile(
+    r"\b(?:not|never|no|false|lie|lies|lying|wrong|"
+    r"didn't|wasn't|weren't|isn't|aren't|don't|doesn't|haven't|hasn't|hadn't|"
+    r"won't|wouldn't|couldn't|shouldn't|can't|cannot)\b",
+    re.IGNORECASE,
 )
 
 
@@ -65,45 +79,43 @@ def classify_speech_act(text: str) -> SpeechAct:
 
 def _infer_claimed_truth_value(text: str) -> bool:
     """True if the player asserts the fact as stated; False if they negate it."""
-    lowered = f" {text.lower()} "
-    negation_cues = (
-        " not ",
-        " n't ",
-        " never ",
-        " false ",
-        " lie ",
-        " lying ",
-        " wrong ",
-        " didn't ",
-        " wasn't ",
-        " weren't ",
-        " isn't ",
-        " aren't ",
-    )
-    negation_hits = sum(1 for cue in negation_cues if cue in lowered)
-    return negation_hits % 2 == 0   # no negation -> the player claims the fact is true
+    negation_hits = len(NEGATION_PATTERN.findall(text))
+    return negation_hits % 2 == 0
+
+
+def _personalize_claim(npc: NPC, claim: str) -> str:
+    """Convert raw policy claim syntax and third-person self-references into spoken first-person."""
+    negated_prefix = "It is NOT true that:"
+    is_negated = claim.startswith(negated_prefix)
+    text = claim[len(negated_prefix):].strip() if is_negated else claim.strip()
+
+    # Replace full name first, then individual name tokens (e.g., "Makarov" -> "I")
+    targets = [npc.name] + [part for part in re.findall(r"[A-Za-z]+", npc.name) if len(part) >= 3]
+    for target in targets:
+        text = re.sub(rf"\b{re.escape(target)}'s\b", "my", text, flags=re.IGNORECASE)
+        text = re.sub(rf"\b{re.escape(target)}\b", "I", text, flags=re.IGNORECASE)
+
+    if is_negated:
+        return f"That's not true — {text}"
+    return text
 
 
 def default_template_response(npc: NPC, decision: TurnDecision) -> str:
     """Deterministic fallback dialogue when no LLM client is provided."""
     action = decision.chosen_action
-    fact_text = decision.matched_fact_text or "that matter"
+    raw_claim = decision.permitted_claim or decision.matched_fact_text or "that matter"
 
     if action == DialogueAction.ADMIT_UNKNOWN:
-        return f"{npc.name} shakes their head: \"I don't know anything about that.\""
+        return "I don't know anything about that."
     if action == DialogueAction.ADMIT_UNSURE:
         prob_str = f"{decision.probability:.0%}" if decision.probability is not None else "uncertain"
-        return (
-            f"{npc.name} hesitates: \"I can't say for sure about '{fact_text}'—my confidence is only around {prob_str}.\""
-        )
+        spoken = _personalize_claim(npc, raw_claim).rstrip(".")
+        return f"I can't say for sure about that ({spoken}) — my confidence is only around {prob_str}."
     if action == DialogueAction.DEFLECT:
-        return f"{npc.name} shifts weight and sidesteps: \"You're asking the wrong questions in the wrong room.\""
+        return "You're asking the wrong questions in the wrong room."
     if action == DialogueAction.REFUSE:
-        return f"{npc.name} jaws tight: \"I'm not getting into that with you.\""
-    if action == DialogueAction.LIE_COVER_STORY:
-        return f"{npc.name} says smoothly: \"{decision.permitted_claim}\""
-    return f"{npc.name} says: \"{decision.permitted_claim or fact_text}\""
-
+        return "I'm not getting into that with you."
+    return _personalize_claim(npc, raw_claim)
 
 @dataclass
 class TurnRecord:
@@ -151,10 +163,7 @@ class GameSession:
             npc_id: set() for npc_id in world.NPCs
         }
         self.mentioned_to_npc: dict[str, set[str]] = {npc_id: set() for npc_id in world.NPCs}
-
-        self.gossip_notes_by_npc: dict[str, list[str]] = {
-            npc_id: [] for npc_id in world.NPCs
-        }
+        self.gossip_seen_pairs: set[tuple[str, str, str]] = set()
 
         for npc in world.NPCs.values():
             self.evaluate_unlocks(npc)
@@ -221,16 +230,19 @@ class GameSession:
         self.evaluate_unlocks(npc)
         return npc
 
-    def discover_fact(self, fact_id: str) -> None:
-        """Record that the player knows/found a fact and refresh NPC unlock states."""
+    def discover_fact(self, fact_id: str, npc_id: str | None = None) -> None:
+        """Record that the player discovered a fact; optionally mark it raised with `npc_id`."""
         if fact_id not in self.world.facts:
             raise ValueError(f"Unknown fact '{fact_id}'.")
         self.known_player_facts.add(fact_id)
-        for npc in self.world.NPCs.values():
-            self.evaluate_unlocks(npc)
+        if npc_id is not None:
+            if npc_id not in self.world.NPCs:
+                raise ValueError(f"Unknown NPC '{npc_id}'.")
+            self.mentioned_to_npc[npc_id].add(fact_id)
+            self.evaluate_unlocks(self.world.NPCs[npc_id])
 
     def evaluate_unlocks(self, npc: NPC) -> list[str]:
-        """Check unlock rules for `npc` against `known_player_facts` and return newly unlocked IDs."""
+        """Check unlock rules for `npc` against clues raised with them and return newly unlocked IDs."""
         unlocked_set = self.unlocked_facts_by_npc.setdefault(npc.npcId, set())
         newly_unlocked: list[str] = []
 
@@ -259,6 +271,27 @@ class GameSession:
             if fact_id not in unlocked
         }
 
+    def _speaker_alias(self, npc: NPC) -> str:
+        """Resolve 'you'/'your' to the entity label most likely to match world facts."""
+        alias = self.retriever.shortNameFor(npc.name)
+        alias_lower = alias.lower()
+        if any(alias_lower in tokenize(f.text) for f in self.world.facts.values()):
+            return alias
+        if npc.role:
+            return npc.role
+        return alias
+
+    def _record_topic_mentioned(self, npc: NPC, fact_id: str) -> None:
+        """Mark known prerequisites as raised when the player confronts `npc` with a clue or reveal."""
+        if fact_id in self.known_player_facts:
+            self.mentioned_to_npc[npc.npcId].add(fact_id)
+
+        for unlock in npc.unlocks:
+            if fact_id in unlock.reveals:
+                for req_id in unlock.required:
+                    if req_id in self.known_player_facts:
+                        self.mentioned_to_npc[npc.npcId].add(req_id)
+
     def _update_trust_and_beliefs(
         self,
         npc: NPC,
@@ -276,9 +309,7 @@ class GameSession:
         fact = match.fact
         fact_id = fact.factID
 
-         # you can only use clues you've actually learned
-        if fact_id in self.known_player_facts:           
-            self.mentioned_to_npc[npc.npcId].add(fact_id)
+        self._record_topic_mentioned(npc, fact_id)
 
         if speech_act != "assertion":
             return trust_before, trust_before, {}
@@ -328,10 +359,12 @@ class GameSession:
         assert npc is not None
 
         speech_act = classify_speech_act(player_input)
-        speakerName = self.retriever.shortNameFor(npc.name)
+        speaker_name = self._speaker_alias(npc)
         match = self.retriever.matchFactForNpc(
-            resolvePronouns(player_input, speakerName), npc.beliefs,
-            contentQuery=removePronouns(player_input))
+            resolvePronouns(player_input, speaker_name),
+            npc.beliefs,
+            contentQuery=removePronouns(player_input),
+        )
         trust_before, trust_after, deltas = self._update_trust_and_beliefs(
             npc, match, speech_act, player_input
         )
@@ -347,7 +380,6 @@ class GameSession:
             active_cover_story=self.active_cover_story_for(npc),
             weights=self.policy_weights,
         )
-
 
         if decision.chosen_action == DialogueAction.ANSWER_TRUTHFULLY and decision.matched_fact_id:
             self.known_player_facts.add(decision.matched_fact_id)
@@ -372,3 +404,34 @@ class GameSession:
 
         self.history.append(provisional_record)
         return provisional_record
+
+    def accuse(
+        self,
+        culprit_id: str,
+        evidence_ids: list[str] | set[str] | None = None,
+    ) -> dict[str, Any]:
+        """Evaluate a final accusation against `world.solution` using discovered evidence."""
+        if culprit_id not in self.world.NPCs:
+            raise ValueError(f"Unknown NPC '{culprit_id}'.")
+
+        solution = self.world.solution or {}
+        expected_culprit = solution.get("culprit")
+        key_evidence = set(solution.get("keyEvidence", []))
+
+        submitted = set(evidence_ids) if evidence_ids is not None else set(self.known_player_facts)
+        matched_evidence = sorted(submitted & key_evidence)
+        missing_evidence = sorted(key_evidence - submitted)
+
+        culprit_correct = culprit_id == expected_culprit
+        evidence_recall = (len(matched_evidence) / len(key_evidence)) if key_evidence else 1.0
+
+        return {
+            "solved": culprit_correct and evidence_recall >= 0.5,
+            "culprit_correct": culprit_correct,
+            "accused_id": culprit_id,
+            "expected_culprit": expected_culprit,
+            "matched_evidence": matched_evidence,
+            "missing_evidence": missing_evidence,
+            "evidence_recall": round(evidence_recall, 3),
+            "turns_taken": self.turn_count,
+        }
