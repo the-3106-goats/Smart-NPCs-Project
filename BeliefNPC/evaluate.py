@@ -312,6 +312,7 @@ if __name__ == "__main__":
     parser.add_argument("world")
     parser.add_argument("questions")
     parser.add_argument("--llm", action="store_true", help="also run the LLM systems (needs GEMINI_API_KEY)")
+    parser.add_argument("--model", default=None, help="Gemini model override (e.g. gemini-2.5-flash)")
     parser.add_argument("--systems", nargs="*", help="run only these systems")
     parser.add_argument("--limit", type=int, default=None, help="only use the first N questions (for testing)")
     parser.add_argument("--no-embeddings", action="store_true", help="use TF-IDF everywhere")
@@ -330,7 +331,8 @@ if __name__ == "__main__":
     names = args.systems or (OFFLINE_SYSTEMS + (LLM_SYSTEMS if args.llm else []))
     llmClient = None
     if any(name in LLM_SYSTEMS for name in names):
-        llmClient = CachedClient(GeminiChatClient())
+        base_client = GeminiChatClient(model=args.model) if args.model else GeminiChatClient()
+        llmClient = CachedClient(base_client, retries=6)
 
     systems = buildSystems(world, names, not args.no_embeddings, llmClient, args.content_threshold)
     outDir = Path(args.out)
