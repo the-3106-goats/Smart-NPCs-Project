@@ -1,8 +1,0 @@
-npc,step,micah_in_study_midnight,strauss_in_study_midnight,strauss_killed_dutch,micah_killed_dutch
-sadie,start,0.822,0.28,,
-sadie,+ micah_at_poker_until_one,0.549,0.444,,
-sadie,+ strauss_left_poker_early,0.358,0.761,,
-arthur,start,,,0.05,0.3
-arthur,+ strauss_dropped_key_at_stables,,,0.16,0.3
-arthur,+ strauss_paid_makarov,,,0.38,0.3
-arthur,+ strauss_in_study_midnight,,,0.782,0.3
