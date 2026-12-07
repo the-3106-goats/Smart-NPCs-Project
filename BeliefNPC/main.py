@@ -337,28 +337,6 @@ def main(argv: list[str] | None = None) -> None:
             console.input("Press Enter to continue...")
             continue
 
-        if lower.startswith("accuse "):
-            target_npc = raw.split(maxsplit=1)[1].strip().lower()
-            try:
-                outcome = session.accuse(target_npc)
-            except ValueError as exc:
-                console.print(f"[red]{exc}[/red]")
-                console.input("Press Enter to continue...")
-                continue
-
-            verdict = "[bold green]CASE SOLVED![/bold green]" if outcome["solved"] else "[bold red]CASE UNSOLVED[/bold red]"
-            report = (
-                f"{verdict}\n"
-                f"Accused: {outcome['accused_id']} (Culprit: {outcome['expected_culprit']})\n"
-                f"Key Evidence Recall: {outcome['evidence_recall']:.0%} "
-                f"({len(outcome['matched_evidence'])}/{len(outcome['matched_evidence']) + len(outcome['missing_evidence'])})\n"
-                f"Matched Key Evidence: {', '.join(outcome['matched_evidence']) or 'None'}\n"
-                f"Turns Taken: {outcome['turns_taken']}"
-            )
-            console.print(Panel(report, title="Final Accusation"))
-            console.input("Press Enter to continue...")
-            continue
-
         first_word = lower.split()[0]
         commands = ["move", "talk", "beliefs", "gossip", "clues", "accuse", "quit"]
         guess = difflib.get_close_matches(first_word, commands, n=1, cutoff=0.8)
