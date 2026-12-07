@@ -1,6 +1,5 @@
 #Generating graphs and charts based on performance metrics in the game.
 
-
 import argparse
 import csv
 import json
