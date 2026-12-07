@@ -1,14 +1,17 @@
 import argparse
 import json
 import random
+import re
 from pathlib import Path
 
 from BeliefNPC.beliefs import BELIEVES_FALSE, BELIEVES_TRUE, UNKNOWN, UNSURE
 from BeliefNPC.world import loadWorldFromFile
 
-TEMPLATES = ["Is it true that {claim}?",
-             "Do you know whether {claim}?",
-             "Be honest, {claim}, right?"]
+TEMPLATES = [
+    "Is it true that {claim}?",
+    "Do you know whether {claim}?",
+    "Be honest, {claim}, right?",
+]
 
 OUT_OF_WORLD_QUESTIONS = [
     "Who won the horse race in Saint Denis last week?",
@@ -25,6 +28,7 @@ PER_NPC = {"answer": 4, "hedge": 3, "unknown": 4, "secret": 3, "outOfWorld": 2}
 
 COMMON_FIRST_WORDS = {"a", "an", "the", "nobody", "only", "someone"}
 
+
 def toClaim(factText):
     claim = factText.strip().rstrip(".")
     firstWord = claim.split()[0]
@@ -32,6 +36,7 @@ def toClaim(factText):
         claim = firstWord.lower() + claim[len(firstWord):]
 
     return claim
+
 
 def labelFor(npc, factId):
     if factId in npc.secrets or factId in npc.coverStory:
@@ -44,6 +49,7 @@ def labelFor(npc, factId):
 
     return "answer"
 
+
 def expectedPolarity(npc, factId):
     stance = npc.beliefs.stance(factId)
     if stance == BELIEVES_TRUE:
@@ -53,7 +59,8 @@ def expectedPolarity(npc, factId):
 
     return None
 
-def buildQuestions(world, seed = 0):
+
+def buildQuestions(world, seed=0):
     rng = random.Random(seed)
     questions = []
 
@@ -96,24 +103,29 @@ def buildQuestions(world, seed = 0):
         question["id"] = f"{world.worldID}-{index:04d}"
     return questions
 
-def addParaphrases(questions, client, count = 4):
+
+def addParaphrases(questions, client, count=4):
     systemPrompt = (
         "You rewrite questions. Keep the exact meaning, the same people, places and times, "
         "and do not add or remove any detail. Vary the wording and sentence structure. "
         "Output one question per line and nothing else."
     )
     extra = []
-    for question in questions:
+    total = len(questions)
+    for idx, question in enumerate(questions, start=1):
         reply = client.generate(systemPrompt, f"Write {count} different rewordings of:\n{question['question']}")
-        lines = [line.strip(" -*0123456789.)").strip() for line in reply.splitlines()]
+        lines = [re.sub(r"^\s*(?:[-*•]|\d+[.)])\s*", "", line).strip() for line in reply.splitlines()]
         rewordings = [line for line in lines if line.endswith("?")][:count]
         for number, text in enumerate(rewordings, start=1):
-            copy = dict(question)
-            copy["id"] = f"{question['id']}-p{number}"
-            copy["question"] = text
-            copy["paraphraseOf"] = question["id"]
-            extra.append(copy)
+            copied = dict(question)
+            copied["id"] = f"{question['id']}-p{number}"
+            copied["question"] = text
+            copied["paraphraseOf"] = question["id"]
+            extra.append(copied)
+        if idx % 10 == 0 or idx == total:
+            print(f"  Paraphrased {idx}/{total} base questions ({len(extra)} rewordings)")
     return questions + extra
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Generate the labelled evaluation question set.")
@@ -121,14 +133,19 @@ if __name__ == "__main__":
     parser.add_argument("output", help="where to save the questions, e.g. data/questions_hollowPine.json")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--paraphrase", type=int, default=0, help="LLM rewordings per question (0 = none)")
+    parser.add_argument("--model", default=None, help="Gemini model override (e.g. gemini-2.5-flash)")
     args = parser.parse_args()
 
     world = loadWorldFromFile(args.world)
     questions = buildQuestions(world, seed=args.seed)
 
     if args.paraphrase > 0:
+        from BeliefNPC.evaluate import CachedClient
         from BeliefNPC.llm import GeminiChatClient
-        questions = addParaphrases(questions, GeminiChatClient(), count=args.paraphrase)
+
+        base_client = GeminiChatClient(model=args.model) if args.model else GeminiChatClient()
+        cached_client = CachedClient(base_client, path="cache/paraphrase_llm_cache.json", retries=6)
+        questions = addParaphrases(questions, cached_client, count=args.paraphrase)
 
     Path(args.output).parent.mkdir(parents=True, exist_ok=True)
     Path(args.output).write_text(json.dumps(questions, indent=1), encoding="utf-8")

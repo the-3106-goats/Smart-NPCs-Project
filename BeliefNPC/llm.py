@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import time
 from abc import ABC, abstractmethod
 from typing import Protocol
 
@@ -140,9 +141,13 @@ class ConstrainedLLMFormatter(BaseDialogueFormatter):
         self,
         client: ChatClient | None = None,
         fallback: BaseDialogueFormatter | None = None,
+        retries: int = 2,
+        retry_delay: float = 0.75,
     ) -> None:
         self.client = client
         self.fallback = fallback or TemplateFormatter()
+        self.retries = max(1, retries)
+        self.retry_delay = max(0.0, retry_delay)
 
     def format_turn(
         self,
@@ -156,11 +161,16 @@ class ConstrainedLLMFormatter(BaseDialogueFormatter):
         system_prompt = build_constrained_system_prompt(npc)
         user_prompt = build_constrained_user_prompt(decision, record)
 
-        try:
-            rendered = self.client.generate(system_prompt, user_prompt).strip()
-            return rendered or self.fallback.format_turn(npc, decision, record)
-        except Exception:
-            return self.fallback.format_turn(npc, decision, record)
+        for attempt in range(self.retries):
+            try:
+                rendered = self.client.generate(system_prompt, user_prompt).strip()
+                if rendered:
+                    return rendered
+            except Exception:
+                if attempt < self.retries - 1 and self.retry_delay > 0:
+                    time.sleep(self.retry_delay * (2 ** attempt))
+
+        return self.fallback.format_turn(npc, decision, record)
 
 
 class UnconstrainedLLMFormatter(BaseDialogueFormatter):
