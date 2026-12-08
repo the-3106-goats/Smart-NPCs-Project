@@ -1,0 +1,23 @@
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|##########| 103/103 [00:00<00:00, 4274.06it/s]
+Running ours on 680 questions...
+Running tfidf on 680 questions...
+Running no_rerank on 680 questions...
+Running known_only on 680 questions...
+Running rules on 680 questions...
+
+system            n  correct  faithful  halluc.  leakage  retrieval
+------------------------------------------------------------------
+ours            680     99.0      97.7      0.0      0.0       98.8
+tfidf           680     92.5      92.6      3.7      2.0       89.0
+no_rerank       680     98.8      97.1      0.0      0.0       99.0
+known_only      680     85.0      97.7      7.8      0.0       82.9
+rules           680     76.5      94.3      2.6      3.0       87.5
+
+correct % by label     answer      hedge    unknown outOfWorld     secret
+ours                 97.7       99.3       98.9      100.0      100.0
+tfidf                92.6       94.8       93.9       80.0       98.0
+no_rerank            97.1       97.8      100.0      100.0      100.0
+known_only           97.7       99.3       46.1      100.0      100.0
+rules                94.3        0.0       98.9       88.9       97.0
+
+Saved results\offline\summary_hollowPinev2.json and results\offline\rows_hollowPinev2.csv
