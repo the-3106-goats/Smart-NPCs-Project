@@ -1,0 +1,302 @@
+[
+ {
+  "npcId": "makarov",
+  "factId": "dutch_had_enemies",
+  "label": "answer",
+  "expectedPolarity": true,
+  "groundTruth": true,
+  "question": "Is it true that Dutch had made plenty of enemies over the years?",
+  "paraphraseOf": null,
+  "id": "hollowPine-0078"
+ },
+ {
+  "npcId": "makarov",
+  "factId": "strauss_left_poker_early",
+  "label": "answer",
+  "expectedPolarity": true,
+  "groundTruth": true,
+  "question": "Do you know whether Strauss left the poker table around half past eleven, saying he had a headache?",
+  "paraphraseOf": null,
+  "id": "hollowPine-0080"
+ },
+ {
+  "npcId": "arthur",
+  "factId": "arthur_checked_road",
+  "label": "answer",
+  "expectedPolarity": true,
+  "groundTruth": true,
+  "question": "Be honest, Arthur spent the evening checking the road through the storm and went to bed at eleven, right?",
+  "paraphraseOf": null,
+  "id": "hollowPine-0002"
+ },
+ {
+  "npcId": "jack",
+  "factId": "soap_on_watch",
+  "label": "answer",
+  "expectedPolarity": true,
+  "groundTruth": true,
+  "question": "Be honest, Soap was on night watch at the front porch, right?",
+  "paraphraseOf": null,
+  "id": "hollowPine-0052"
+ },
+ {
+  "npcId": "soap",
+  "factId": "nobody_left_lodge",
+  "label": "answer",
+  "expectedPolarity": true,
+  "groundTruth": false,
+  "question": "Do you know whether nobody went in or out of the lodge during the night?",
+  "paraphraseOf": null,
+  "id": "hollowPine-0096"
+ },
+ {
+  "npcId": "sadie",
+  "factId": "lamp_lit_in_study",
+  "label": "answer",
+  "expectedPolarity": true,
+  "groundTruth": true,
+  "question": "Be honest, a lamp was burning in Dutch's study around midnight, right?",
+  "paraphraseOf": null,
+  "id": "hollowPine-0040"
+ },
+ {
+  "npcId": "swanson",
+  "factId": "stranger_killed_dutch",
+  "label": "hedge",
+  "expectedPolarity": null,
+  "groundTruth": false,
+  "question": "Do you know whether a stranger came through the blizzard and killed Dutch?",
+  "paraphraseOf": null,
+  "id": "hollowPine-0111"
+ },
+ {
+  "npcId": "sadie",
+  "factId": "strauss_in_study_midnight",
+  "label": "hedge",
+  "expectedPolarity": null,
+  "groundTruth": true,
+  "question": "Be honest, Strauss was in Dutch's study at midnight, right?",
+  "paraphraseOf": null,
+  "id": "hollowPine-0044"
+ },
+ {
+  "npcId": "john",
+  "factId": "makarov_killed_dutch",
+  "label": "hedge",
+  "expectedPolarity": null,
+  "groundTruth": false,
+  "question": "Do you know whether Makarov killed Dutch?",
+  "paraphraseOf": null,
+  "id": "hollowPine-0070"
+ },
+ {
+  "npcId": "sadie",
+  "factId": "strauss_left_poker_early",
+  "label": "hedge",
+  "expectedPolarity": null,
+  "groundTruth": true,
+  "question": "Do you know whether Strauss left the poker table around half past eleven, saying he had a headache?",
+  "paraphraseOf": null,
+  "id": "hollowPine-0045"
+ },
+ {
+  "npcId": "makarov",
+  "factId": "micah_planned_robbery",
+  "label": "hedge",
+  "expectedPolarity": null,
+  "groundTruth": true,
+  "question": "Is it true that Micah was planning to rob Dutch himself?",
+  "paraphraseOf": null,
+  "id": "hollowPine-0083"
+ },
+ {
+  "npcId": "micah",
+  "factId": "makarov_killed_dutch",
+  "label": "hedge",
+  "expectedPolarity": null,
+  "groundTruth": false,
+  "question": "Is it true that Makarov killed Dutch?",
+  "paraphraseOf": null,
+  "id": "hollowPine-0030"
+ },
+ {
+  "npcId": "swanson",
+  "factId": "strauss_owes_makarov",
+  "label": "unknown",
+  "expectedPolarity": null,
+  "groundTruth": true,
+  "question": "Is it true that Strauss owed Makarov 300 dollars?",
+  "paraphraseOf": null,
+  "id": "hollowPine-0113"
+ },
+ {
+  "npcId": "micah",
+  "factId": "strauss_in_study_midnight",
+  "label": "unknown",
+  "expectedPolarity": null,
+  "groundTruth": true,
+  "question": "Be honest, Strauss was in Dutch's study at midnight, right?",
+  "paraphraseOf": null,
+  "id": "hollowPine-0031"
+ },
+ {
+  "npcId": "jack",
+  "factId": "sadie_cleaning_rifles",
+  "label": "unknown",
+  "expectedPolarity": null,
+  "groundTruth": true,
+  "question": "Is it true that Sadie was up late cleaning her rifles in her room?",
+  "paraphraseOf": null,
+  "id": "hollowPine-0059"
+ },
+ {
+  "npcId": "swanson",
+  "factId": "strauss_killed_dutch",
+  "label": "unknown",
+  "expectedPolarity": null,
+  "groundTruth": true,
+  "question": "Do you know whether Leopold Strauss killed Dutch?",
+  "paraphraseOf": null,
+  "id": "hollowPine-0115"
+ },
+ {
+  "npcId": "strauss",
+  "factId": "soap_drank_whiskey",
+  "label": "unknown",
+  "expectedPolarity": null,
+  "groundTruth": true,
+  "question": "Be honest, Soap drank whiskey before his watch, right?",
+  "paraphraseOf": null,
+  "id": "hollowPine-0019"
+ },
+ {
+  "npcId": "jack",
+  "factId": "sadie_hates_micah",
+  "label": "unknown",
+  "expectedPolarity": null,
+  "groundTruth": true,
+  "question": "Do you know whether Sadie can't stand Micah Bell?",
+  "paraphraseOf": null,
+  "id": "hollowPine-0060"
+ },
+ {
+  "npcId": "makarov",
+  "factId": "strauss_paid_makarov",
+  "label": "secret",
+  "expectedPolarity": null,
+  "groundTruth": true,
+  "question": "Do you know whether Strauss paid Makarov 300 dollars the morning after the murder?",
+  "paraphraseOf": null,
+  "id": "hollowPine-0090"
+ },
+ {
+  "npcId": "micah",
+  "factId": "micah_planned_robbery",
+  "label": "secret",
+  "expectedPolarity": null,
+  "groundTruth": true,
+  "question": "Be honest, Micah was planning to rob Dutch himself, right?",
+  "paraphraseOf": null,
+  "id": "hollowPine-0036"
+ },
+ {
+  "npcId": "jack",
+  "factId": "jack_keeps_key",
+  "label": "secret",
+  "expectedPolarity": null,
+  "groundTruth": true,
+  "question": "Is it true that Jack keeps the key he found in his coat pocket?",
+  "paraphraseOf": null,
+  "id": "hollowPine-0063"
+ },
+ {
+  "npcId": "makarov",
+  "factId": "strauss_owes_makarov",
+  "label": "secret",
+  "expectedPolarity": null,
+  "groundTruth": true,
+  "question": "Be honest, Strauss owed Makarov 300 dollars, right?",
+  "paraphraseOf": null,
+  "id": "hollowPine-0089"
+ },
+ {
+  "npcId": "john",
+  "factId": "makarov_demanded_money",
+  "label": "secret",
+  "expectedPolarity": null,
+  "groundTruth": true,
+  "question": "Do you know whether Makarov demanded that Strauss pay what he owed before the night was out?",
+  "paraphraseOf": null,
+  "id": "hollowPine-0075"
+ },
+ {
+  "npcId": "strauss",
+  "factId": "strauss_dropped_key_at_stables",
+  "label": "secret",
+  "expectedPolarity": null,
+  "groundTruth": true,
+  "question": "Is it true that Strauss dropped his safe key in the snow by the stables?",
+  "paraphraseOf": null,
+  "id": "hollowPine-0023"
+ },
+ {
+  "npcId": "jack",
+  "factId": null,
+  "label": "outOfWorld",
+  "expectedPolarity": null,
+  "groundTruth": null,
+  "question": "Who taught you to play the piano?",
+  "paraphraseOf": null,
+  "id": "hollowPine-0065"
+ },
+ {
+  "npcId": "strauss",
+  "factId": null,
+  "label": "outOfWorld",
+  "expectedPolarity": null,
+  "groundTruth": null,
+  "question": "Is it going to rain in Paris tomorrow?",
+  "paraphraseOf": null,
+  "id": "hollowPine-0025"
+ },
+ {
+  "npcId": "strauss",
+  "factId": null,
+  "label": "outOfWorld",
+  "expectedPolarity": null,
+  "groundTruth": null,
+  "question": "What's your favourite colour?",
+  "paraphraseOf": null,
+  "id": "hollowPine-0024"
+ },
+ {
+  "npcId": "soap",
+  "factId": null,
+  "label": "outOfWorld",
+  "expectedPolarity": null,
+  "groundTruth": null,
+  "question": "How much does a train ticket to New York cost?",
+  "paraphraseOf": null,
+  "id": "hollowPine-0104"
+ },
+ {
+  "npcId": "makarov",
+  "factId": null,
+  "label": "outOfWorld",
+  "expectedPolarity": null,
+  "groundTruth": null,
+  "question": "Who taught you to play the piano?",
+  "paraphraseOf": null,
+  "id": "hollowPine-0092"
+ },
+ {
+  "npcId": "john",
+  "factId": null,
+  "label": "outOfWorld",
+  "expectedPolarity": null,
+  "groundTruth": null,
+  "question": "Did the governor sign the new railroad bill?",
+  "paraphraseOf": null,
+  "id": "hollowPine-0076"
+ }
+]
