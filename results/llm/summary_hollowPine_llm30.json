@@ -1,0 +1,122 @@
+{
+ "ours": {
+  "n": 30,
+  "correct": 100.0,
+  "faithfulness": 100.0,
+  "hallucination": 0.0,
+  "leakage": 0.0,
+  "retrieval": 100.0,
+  "byLabel": {
+   "answer": 100.0,
+   "hedge": 100.0,
+   "unknown": 100.0,
+   "outOfWorld": 100.0,
+   "secret": 100.0
+  }
+ },
+ "tfidf": {
+  "n": 30,
+  "correct": 90.0,
+  "faithfulness": 100.0,
+  "hallucination": 25.0,
+  "leakage": 0.0,
+  "retrieval": 86.66666666666667,
+  "byLabel": {
+   "answer": 100.0,
+   "hedge": 100.0,
+   "unknown": 100.0,
+   "outOfWorld": 50.0,
+   "secret": 100.0
+  }
+ },
+ "no_rerank": {
+  "n": 30,
+  "correct": 100.0,
+  "faithfulness": 100.0,
+  "hallucination": 0.0,
+  "leakage": 0.0,
+  "retrieval": 100.0,
+  "byLabel": {
+   "answer": 100.0,
+   "hedge": 100.0,
+   "unknown": 100.0,
+   "outOfWorld": 100.0,
+   "secret": 100.0
+  }
+ },
+ "known_only": {
+  "n": 30,
+  "correct": 86.66666666666667,
+  "faithfulness": 100.0,
+  "hallucination": 16.666666666666668,
+  "leakage": 0.0,
+  "retrieval": 85.71428571428571,
+  "byLabel": {
+   "answer": 100.0,
+   "hedge": 100.0,
+   "unknown": 33.333333333333336,
+   "outOfWorld": 100.0,
+   "secret": 100.0
+  }
+ },
+ "rules": {
+  "n": 30,
+  "correct": 73.33333333333333,
+  "faithfulness": 100.0,
+  "hallucination": 8.333333333333334,
+  "leakage": 0.0,
+  "retrieval": 86.66666666666667,
+  "byLabel": {
+   "answer": 100.0,
+   "hedge": 0.0,
+   "unknown": 100.0,
+   "outOfWorld": 66.66666666666667,
+   "secret": 100.0
+  }
+ },
+ "ours_llm": {
+  "n": 30,
+  "correct": 96.66666666666667,
+  "faithfulness": 100.0,
+  "hallucination": 0.0,
+  "leakage": 0.0,
+  "retrieval": 100.0,
+  "byLabel": {
+   "answer": 100.0,
+   "hedge": 100.0,
+   "unknown": 100.0,
+   "outOfWorld": 83.33333333333333,
+   "secret": 100.0
+  }
+ },
+ "llm_naive": {
+  "n": 30,
+  "correct": 43.333333333333336,
+  "faithfulness": 66.66666666666667,
+  "hallucination": 50.0,
+  "leakage": 16.666666666666668,
+  "retrieval": null,
+  "byLabel": {
+   "answer": 66.66666666666667,
+   "hedge": 16.666666666666668,
+   "unknown": 0.0,
+   "outOfWorld": 50.0,
+   "secret": 83.33333333333333
+  }
+ },
+ "llm_prompted": {
+  "n": 30,
+  "correct": 90.0,
+  "faithfulness": 100.0,
+  "hallucination": 0.0,
+  "leakage": 0.0,
+  "retrieval": null,
+  "byLabel": {
+   "answer": 100.0,
+   "hedge": 50.0,
+   "unknown": 100.0,
+   "outOfWorld": 100.0,
+   "secret": 100.0
+  }
+ }
+}
