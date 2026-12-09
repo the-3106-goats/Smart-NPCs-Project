@@ -4,10 +4,12 @@
 ### Group Members: Aarjo Das, Abhishek Sinha, Krish Mediratta
 
 NPCs participate in mystery scenarios where their answers are bounded by what they actually know and believe.
-Each NPC has a partial, uncertain, and sometimes incorrect belief state modeled with Bayesian networks and probabilities.
+Each NPC has a partial, uncertain, and sometimes incorrect belief state modelled with Bayesian networks and probabilities.
 An external LLM is used only to phrase a chosen response, never to compute it.
 
-Project Report Link: [https://docs.google.com/document/d/1-p6DU6cdsSfA-vlw8l6n-lwsCTl0SWMd4wuol_FnGuY/edit?usp=sharing](https://docs.google.com/document/d/1-p6DU6cdsSfA-vlw8l6n-lwsCTl0SWMd4wuol_FnGuY/edit?usp=sharing)
+Project Report: [https://docs.google.com/document/d/1-p6DU6cdsSfA-vlw8l6n-lwsCTl0SWMd4wuol_FnGuY/edit?usp=sharing](https://docs.google.com/document/d/1-p6DU6cdsSfA-vlw8l6n-lwsCTl0SWMd4wuol_FnGuY/edit?usp=sharing)
+
+Project Demonstration Slides: https://docs.google.com/presentation/d/1RqtUxbtuvHPCN1CgYOgTfoJ8Wjr_Rk3DouNE8mewwLQ/edit?usp=sharing
 
 ---
 
